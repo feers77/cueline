@@ -38,7 +38,7 @@ python3 builder/cueline_patch.py /path/to/C2KNXS2.UPD          # writes Cueline/
 ```
 It verifies the input sha256, applies `builder/cueline.delta` (our prebuilt patch data; `builder/cueline.delta`
 sha256 `9297bda102ef4cc50df693670ef59534f5e74a3281f3ef338dace08e84e140fe`), repacks, and checks the output sha256 equals `b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e`. On Windows the same tool is
-`CuelineBuilder.exe` (release asset, sha256 `pending`; unsigned: SmartScreen may warn). On macOS it is `CuelineBuilder-macOS.zip` (release asset, sha256 `pending`; universal app, not notarized: the first time, System Settings -> Privacy & Security -> Open Anyway). In a browser: the Cueline Web Builder (https://feers77.github.io/cueline/webbuilder/), same output.
+`CuelineBuilder.exe` (release asset, sha256 `1c7f9f9888d24ea7ba09085dc781d1aa131f0e9aa5eb259013fa83ebaa76036b`; unsigned: SmartScreen may warn). On macOS it is `CuelineBuilder-macOS.zip` (release asset, sha256 `3374ad5ccecf0d9e44222fcef6bfd91df35b7b562ebf8c6a27fd2e1554d354a2`; universal app, not notarized: the first time, System Settings -> Privacy & Security -> Open Anyway). In a browser: the Cueline Web Builder (https://feers77.github.io/cueline/webbuilder/), same output.
 
 ## 3. Build from source (paranoid path)
 From the repository root:

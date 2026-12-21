@@ -17,8 +17,8 @@ window.CUELINE_RELEASE = {
   main: '2.68',                                 // device version, MAIN
   gui: '2.62',                                  // device version, GUI
   installsOver: 'Cueline 2.4, 2.3.1, 2.3, 2.2, 2.1.1 or 2.1',   // older versions it installs straight over
-  exeSha256: 'a457c3c3d5a3931a1d4e67576dd0860ee9c32f0e6c895dd024a4c37ccb85e89e',   // CuelineBuilder.exe
-  macSha256: 'a1879ddcdcff6fa80a7bbb73a965d360d50fc160df061749d9301419857dc181',   // CuelineBuilder-macOS.zip
+  exeSha256: '1c7f9f9888d24ea7ba09085dc781d1aa131f0e9aa5eb259013fa83ebaa76036b',   // CuelineBuilder.exe
+  macSha256: '3374ad5ccecf0d9e44222fcef6bfd91df35b7b562ebf8c6a27fd2e1554d354a2',   // CuelineBuilder-macOS.zip
   summary: 'Bug-fix release: INFO over browse, waveform modes, LINK preview, USB swap. No new features.',
   whatsNew: [                                   // [title, text] pairs for the landing page
     ['INFO over browse (fixed)',

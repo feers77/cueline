@@ -395,8 +395,8 @@ The emulator we use for development is not part of this repository.
 | File | sha256 |
 |---|---|
 | Official `C2KNXS2.UPD` 1.87 (your input) | `f211191a573b7a5c0e694936871f76011a58d5861dd061301cdb0d8b83a8b3e5` |
-| `CuelineBuilder.exe` (Release asset) | `pending` |
-| `CuelineBuilder-macOS.zip` (Release asset) | `pending` |
+| `CuelineBuilder.exe` (Release asset) | `1c7f9f9888d24ea7ba09085dc781d1aa131f0e9aa5eb259013fa83ebaa76036b` |
+| `CuelineBuilder-macOS.zip` (Release asset) | `3374ad5ccecf0d9e44222fcef6bfd91df35b7b562ebf8c6a27fd2e1554d354a2` |
 | `builder/cueline.delta` (our patch data) | `9297bda102ef4cc50df693670ef59534f5e74a3281f3ef338dace08e84e140fe` |
 | Your built `C2KNXS2.UPD` (Builder or `build.sh`) | `b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e` |
 
