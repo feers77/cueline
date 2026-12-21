@@ -22,6 +22,10 @@ tadec_table:
 	nop
 	bra	s_quiet			/* +28 q_quiet(): TchDec out of the file layer */
 	nop
+	bra	s_jbig			/* +32 tadec_jpeg_big(...): 109x117 stride 112 (R24L4) */
+	nop
+	bra	s_bbuf			/* +36 tadec_bigbuf(): -> our 0x6660 B big buffer (R24L4) */
+	nop
 
 /* TchDec (tadec.c q_start creates it): runs on its own task stack, so no
  * stack switch; only FPSCR PR = 1 / SZ = 0 for gcc -m4 code. Never returns. */
@@ -77,6 +81,8 @@ tadec_task_entry:
 	STUB s_close, q_close
 	STUB s_jpeg, tadec_jpeg
 	STUB s_quiet, q_quiet
+	STUB s_jbig, tadec_jpeg_big
+	STUB s_bbuf, tadec_bigbuf
 
 	.section .bss
 	.p2align 3

@@ -740,7 +740,9 @@ static void j_free(void *p) { (void)p; }
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-int tadec_jpeg(const unsigned char *jpg, int len, u16 *dst, void *arena)
+/* R24L4: any output size (dw x dh, stride ds pixels). The 20x20 row thumbnail
+ * and the 109x117 big for browse INFO (stride 112, the packer's 0xE0 bytes). */
+int tadec_jpeg_sz(const unsigned char *jpg, int len, u16 *dst, void *arena, int dw, int dh, int ds)
 {
 	int w, h, n, x, y;
 	unsigned char *img;
@@ -748,11 +750,11 @@ int tadec_jpeg(const unsigned char *jpg, int len, u16 *dst, void *arena)
 	jused = 0;
 	img = stbi_load_from_memory(jpg, len, &w, &h, &n, 3);
 	if (!img || w < 1 || h < 1) return -1;
-	for (y = 0; y < 20; y++) {                /* box average onto 20x20 */
-		int y0 = y * h / 20, y1 = (y + 1) * h / 20;
+	for (y = 0; y < dh; y++) {                /* box average (upscale = nearest) */
+		int y0 = y * h / dh, y1 = (y + 1) * h / dh;
 		if (y1 <= y0) y1 = y0 + 1;
-		for (x = 0; x < 20; x++) {
-			int x0 = x * w / 20, x1 = (x + 1) * w / 20, xx, yy;
+		for (x = 0; x < dw; x++) {
+			int x0 = x * w / dw, x1 = (x + 1) * w / dw, xx, yy;
 			u32 r = 0, g = 0, b = 0, c = 0;
 			if (x1 <= x0) x1 = x0 + 1;
 			for (yy = y0; yy < y1; yy++)
@@ -761,10 +763,31 @@ int tadec_jpeg(const unsigned char *jpg, int len, u16 *dst, void *arena)
 					r += p[0]; g += p[1]; b += p[2]; c++;
 				}
 			r /= c; g /= c; b /= c;
-			dst[y * 20 + x] = (u16)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+			dst[y * ds + x] = (u16)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
 		}
 	}
 	return 0;
 }
 
+int tadec_jpeg(const unsigned char *jpg, int len, u16 *dst, void *arena)
+{
+	return tadec_jpeg_sz(jpg, len, dst, arena, 20, 20, 20);
+}
+
 /* The entry table (crt.S, first in the blob) calls these through stubs. */
+
+/* R24L4 (+32): the 109x117 big (stride 112) for browse INFO; 4 args so the
+ * crt.S stack-switch stub passes everything in r4..r7 */
+int tadec_jpeg_big(const unsigned char *jpg, int len, u16 *dst, void *arena)
+{
+	return tadec_jpeg_sz(jpg, len, dst, arena, 109, 117, 112);
+}
+
+/* R24L4 (+36): the cursor row's own big (109x117, stride 112 = 0x6660 B):
+ * RAMB has no free 0x6660 hole, so it lives in the blob's BSS */
+static u16 bigbuf[0x6660 / 2] __attribute__((aligned(16)));
+
+u16 *tadec_bigbuf(void)
+{
+	return bigbuf;
+}

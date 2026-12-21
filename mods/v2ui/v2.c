@@ -600,11 +600,138 @@ HOT static const struct glyph *glyph(const struct font *f, u32 code)
 }
 
 static int clip_x0;	/* V3rc8: left clip for the marquee (0 = none) */
+#ifdef V2_CJK
+/* R24P2: characters our atlas lacks come from the stock 2-bpp NS_FONT banks the GUI boot loader unpacks to
+ * SDRAM 0x0DF00000 (re/GUI_FONTS.md: MSB first, level 0 = empty, fixed cells). v2_cjk_p (sorted Unicode, t pairs)
+ * is generated at build time (cjkgen.py). t: 0x8000 | adv << 9 | glyph = the latin bank (28 x 27, 189 B:
+ * Cyrillic, Greek, Latin-2, Turkish); 0x4000 | cell = ksx1001 (Korean); else the jisx0208 cell (24 x 23, 138 B) */
+/* R24P4: one array of (unicode, t) pairs, sorted by unicode. Two separate arrays held long runs of consecutive
+ * numbers that also occur in the stock charset tables, and the Builder delta must not carry such runs. */
+extern const u16 v2_cjk_p[];
+extern const int v2_cjk_n;
+#define CJK_NONE 0xFFFFu
+HOT static u32 cjk_find(u32 code)
+{
+	int lo = 0, hi = v2_cjk_n - 1;
+	if (code < 0x100 || code > 0xFFFF)
+		return CJK_NONE;
+	while (lo <= hi) {
+		int m = (lo + hi) >> 1;
+		if (v2_cjk_p[2 * m] == code)
+			return v2_cjk_p[2 * m + 1];
+		if (v2_cjk_p[2 * m] < code)
+			lo = m + 1;
+		else
+			hi = m - 1;
+	}
+	return CJK_NONE;
+}
+/* Latin advances: font3000 rewrites the five ISO pages (RAM 0x0E592DA0, 5 x 256 x {BE32 adv, BE32 glyph*189}).
+ * The baked table keeps stock widths; Cueline Sans / fit_advances change ~60 of the 231 cells above U+00FF.
+ * Read the live page once. Stock's latin blitter paints only the first <advance> columns. */
+static u8 cjk_ladv[422];
+static u8 cjk_ladv_ok;
+static void cjk_ladv_init(void)
+{
+	int p, c, g;
+	if (cjk_ladv_ok)
+		return;
+	for (g = 0; g < 422; g++)
+		cjk_ladv[g] = 12;
+	for (p = 0; p < 5; p++) {
+		const volatile u8 *pg = (const volatile u8 *)(0x0E592DA0 + p * 0x800);
+		int c0 = p ? 0xA0 : 0x20;
+		for (c = c0; c < 256; c++) {
+			u32 off = u32be(pg + 8 * c + 4), adv = u32be(pg + 8 * c);
+			if (off && off % 189u == 0) {
+				g = (int)(off / 189u);
+				if (g >= 0 && g < 422 && adv >= 1 && adv <= 31)
+					cjk_ladv[g] = (u8)adv;
+			}
+		}
+	}
+	cjk_ladv_ok = 1;
+}
+HOT static int cjk_adv(u32 t)
+{
+	if (t & 0x8000) {
+		u32 g = t & 0x1FF;
+		cjk_ladv_init();
+		if (g < 422)
+			return cjk_ladv[g];
+		return (int)((t >> 9) & 31);
+	}
+	return 22;
+}
+HOT static int cjk_draw(const struct font *f, int x, int y, u32 t, int xmax)
+{
+	const u8 *src;
+	int w = 24, h = 23, bpr = 6, r, c, cols, adv;
+	if (t & 0x8000)
+		src = (const u8 *)0x0DF00000 + (t & 0x1FF) * 189, w = 28, h = 27, bpr = 7;
+	else if (t & 0x4000)
+		src = (const u8 *)0x0E03A979 + (t & 0x3FFF) * 138;
+	else
+		src = (const u8 *)0x0DF173A9 + t * 138;
+	adv = cjk_adv(t);
+	cols = (t & 0x8000) ? (adv < w ? adv : w) : w;	/* latin: stock clips to the advance */
+	/* baseline: latin row 22, CJK drawn 1 px lower than latin (re/GUI_FONTS.md) */
+	y += (int)f->asc - ((t & 0x8000) ? 22 : 21);
+	dmark(y, h);
+	for (r = 0; r < h; r++, src += bpr) {
+		int yy = y + r;
+		u16 *row;
+		if (yy < 0 || yy >= 480)
+			continue;
+		row = fb + yy * W;
+		for (c = 0; c < cols; c++) {
+			int xx = x + c;
+			int a = (src[c >> 2] >> (6 - 2 * (c & 3))) & 3;
+			if (a && xx >= clip_x0 && xx >= 0 && xx < xmax)
+				row[xx] = ramp[a * 5];
+		}
+	}
+	return adv;
+}
+/* letter-jump box: same stock cell, each pixel an s x s block. Full cell, not clipped to the advance. */
+static void cjk_draw_s(int x, int y, u32 t, int s)
+{
+	const u8 *src;
+	int w = 24, h = 23, bpr = 6, r, c, dy;
+	if (t & 0x8000)
+		src = (const u8 *)0x0DF00000 + (t & 0x1FF) * 189, w = 28, h = 27, bpr = 7;
+	else if (t & 0x4000)
+		src = (const u8 *)0x0E03A979 + (t & 0x3FFF) * 138;
+	else
+		src = (const u8 *)0x0DF173A9 + t * 138;
+	dmark(y, s * h);
+	for (r = 0; r < h; r++, src += bpr) {
+		for (c = 0; c < w; c++) {
+			int a = (src[c >> 2] >> (6 - 2 * (c & 3))) & 3;
+			int xx = x + s * c, yy = y + s * r;
+			if (!a || xx < 0 || xx + s > W)
+				continue;
+			for (dy = 0; dy < s; dy++) {
+				int yr = yy + dy;
+				if (yr >= 0 && yr < 480)
+					fill16(fb + yr * W + xx, s, ramp[a * 5]);
+			}
+		}
+	}
+}
+#endif
 /* draw one glyph with its cell top at y; returns the advance */
 HOT static int draw_glyph(const struct font *f, int x, int y, u32 code, int xmax)
 {
 	const struct glyph *g = glyph(f, code);
 	int r, c, stride;
+#ifdef V2_CJK
+	if (!g) {
+		u32 t = cjk_find(code);
+		if (t != CJK_NONE)
+			return cjk_draw(f, x, y, t, xmax);
+	}
+#endif
 	if (!g)
 		g = glyph(f, '?');
 	if (!g)
@@ -808,12 +935,16 @@ static int u16len(const volatile u8 *slot) { return (int)u16be(slot + 0x28); }
 /* V3rc5 (user: MENU bugs): stock's MENU pop-up (+0x0F set, side 1 = title + items) also opens on the player
  * (0x02: LOAD PREVIOUS TRACK) and over INFO (0x06: SORT), not only on lists (0x04); side 1 then holds the
  * pop-up instead of the key / the INFO fields */
+/* R24K12 (deck K11n, SID1 log work/r23/out/deck_K11n_V3HUD.BIN): INFO over a LINK track list (0x03) is screen 0x07,
+ * not 0x06 (USB): 03 -> 07 (screen_mode M_NONE, own_now 0) -> 03, list counts unchanged. Never ours, so stock
+ * composed surfaces nobody drew = the white panel + its deck area. Both ids are the browse INFO now. */
+#define BINFO(s) ((s) == 0x06 || (s) == 0x07)
 static int pop_on(void)
 {
 	int s = MODEL[7];
 	if (s == 0x02 && ga_tch)	/* TOUCH: that pop-up is not drawn (the tile's own action; no menu flash) */
 		return 0;
-	return MODEL[0x0F] && (s == 0x02 || s == 0x04 || s == 0x06);
+	return MODEL[0x0F] && (s == 0x02 || s == 0x04 || BINFO(s));
 }
 /* 2.01-a displayer (re/V2_OVERLAYS.md "z 128"): every stock MENU pop-up lives in ONE window, z 128 (429,12
  * 353x277), and stock copies it onto the frame after our paint while it is up.
@@ -1020,7 +1151,11 @@ static void cue_badge(int x, int y, int k, u16 c)
 #define CUE_N 24
 #define CUE_CM_Y (BAND_Y0 + 1)	/* the comment row: the band's top margin, right of the cue marker (beat ticks start ~19 px lower) */
 #define CUE_CM 30
+#ifdef V2_CJK
+struct cue_e { u32 ms; u16 col; u8 hot; u8 has_col; u16 cm[CUE_CM]; };	/* comment kept as UTF-16 */
+#else
 struct cue_e { u32 ms; u16 col; u8 hot; u8 has_col; char cm[CUE_CM]; };
+#endif
 static struct cue_e cue_t[CUE_N];
 static int cue_n;
 static u32 cue_seq;
@@ -1060,7 +1195,11 @@ static void cue_parse(void)
 					u32 ch = u16be(CUEBUF + q + 0x2C + j);
 					if (!ch)
 						break;
+#ifdef V2_CJK
+					e->cm[n++] = (u16)(ch < 0x20 ? ' ' : ch);
+#else
 					e->cm[n++] = ch < 0x20 ? ' ' : ch < 0x7F ? (char)ch : '?';
+#endif
 				}
 				e->cm[n] = 0;
 				if (q + 0x2C + lc + 4 <= tend && lc <= el - 0x30) {
@@ -1362,6 +1501,26 @@ HOT static u16 mix(u16 a, u16 b, u32 t)
 	return (u16)(((ra * (16 - t) + rb_ * t) >> 4) << 11 | ((ga * (16 - t) + gb * t) >> 4) << 5 |
 		     ((ba * (16 - t) + bb * t) >> 4));
 }
+#ifdef V2_M4LIN
+/* M4 (R24L9, -DV2_M4LIN only): mix() in linear light, display gamma taken as 2 -- per channel
+ * sqrt((a^2 * (16 - t) + b^2 * t) / 16). A 50 % edge between a wave colour and the dark panel keeps half the
+ * LIGHT (0.71 of the code value) instead of 0.5 of the code value (a quarter of the light, a dim grey rim) */
+HOT static u32 isq6(u32 v)	/* floor(sqrt(v)), v < 4096 */
+{
+	u32 r = 0, b;
+	for (b = 32; b; b >>= 1)
+		if ((r + b) * (r + b) <= v)
+			r += b;
+	return r;
+}
+HOT static u16 mix_lin(u16 a, u16 b, u32 t)
+{
+	u32 ra = a >> 11, ga = (a >> 5) & 63, ba = a & 31, rb_ = b >> 11, gb = (b >> 5) & 63, bb = b & 31;
+	return (u16)(isq6((ra * ra * (16 - t) + rb_ * rb_ * t) >> 4) << 11 |
+		     isq6((ga * ga * (16 - t) + gb * gb * t) >> 4) << 5 |
+		     isq6((ba * ba * (16 - t) + bb * bb * t) >> 4));
+}
+#endif
 HOT static u16 grey_of(u16 c, u32 k)	/* desaturated, luminance x k / 16 */
 {
 	u32 l = (((c >> 11) << 3) * 5 + (((c >> 5) & 63) << 2) * 9 + ((c & 31) << 3) * 2) >> 4;
@@ -1429,7 +1588,13 @@ static void prof_col(u16 *nb, const u16 *cb, int top)
 	int d;
 	for (d = 0; d <= HALF; d++) {
 		u16 raw = d <= top ? cb[d] : bg;
-		c = d && raw != prev ? mix(prev, raw, 8) : raw;
+		/* L4 blink opt 2 (rx3 fw_wave.h:781-786): hard edge between two wave colours (50 % RGB565 mix of
+		 * orange / blue read grey); the 1-px blend only toward the background (soft outline kept) */
+#ifdef V2_M4LIN
+		c = d && raw != prev && (raw == bg || prev == bg) ? mix_lin(prev, raw, 8) : raw;
+#else
+		c = d && raw != prev && (raw == bg || prev == bg) ? mix(prev, raw, 8) : raw;
+#endif
 		prev = raw;
 		if (d < HALF)
 			nb[HALF + d] = c;
@@ -1460,7 +1625,9 @@ HOTSW static void put_col(int k, const u16 *cb, int top)
 	int d;
 	for (d = 0; d <= HALF; d++) {
 		u16 raw = d <= top ? cb[d] : wc_bg;
-		c = d && raw != prev ? mix(prev, raw, 8) : raw;
+		/* L4 blink opt 2 (rx3 fw_wave.h:781-786): hard edge between two wave colours (50 % RGB565 mix of
+		 * orange / blue read grey); the 1-px blend only toward the background (soft outline kept) */
+		c = d && raw != prev && (raw == wc_bg || prev == wc_bg) ? mix(prev, raw, 8) : raw;
 		prev = raw;
 		if (d < HALF)
 			p[(HALF + d) * WAVE_N] = c;		/* row WAVE_CY + d */
@@ -1480,7 +1647,9 @@ HOTSW static void put_col(int k, const u16 *cb, int top)
 
 /* raw values of screen column c: kind 0 none, 1 3-band (a = low, b = mid, c = high), 2 PWV5
  * (a = red, b = green, c = blue 0..7, h height), 3 BLUE (h height, a whiteness) */
-struct wraw { int kind; u32 a, b, c, h; };
+/* R24K13: ma / mb / mc = the column's colour sums for the far zooms (col_prof): kind 1 the sums of low / mid / high
+ * over its entries, kind 3 ma = sum of whiteness x (height + 1), mb = sum of (height + 1) */
+struct wraw { int kind; u32 a, b, c, h, ma, mb, mc; };
 /* V4n27z (user: the CDJ-3000's TIME SPAN per zoom, scaled to our band): our band is 0.625 x the 3000's 1280 px,
  * so a column holds 1.6 x 2^sh PWV5 entries (zoom key 4..0: 1.6 / 3.2 / 6.4 / 12.8 / 25.6; was 2^sh = the 3000's
  * px / s, 37 % less time). Exact rational, on ABSOLUTE columns (the ring keys / slots stay consistent): column
@@ -1511,13 +1680,30 @@ static s32 bent(s32 a, int sh)
  * The LINK meter (master_mini) applies the same rule at its own sc. Shared rule: work/bandflick/bandcol.h. */
 #define BARS_ONLY_SH(sh) ((sh) >= 3)
 #define BARS_ONLY_SC256(sc) ((sc) >= 1707)
+/* R24L10 (-DV2_L10BLINK; deck L8: bar marks and the wave's whites blink at every zoom but the nearest two; zooms
+ * 3 / 4 = sh 2 / 1 are the first with the beat grid). The band moves in whole pixels, so every 1-px feature with
+ * its own colour strobes. As rx3 (fw_wave.h): the bar line is 2 px wide (:811-822), a column's COLOUR is mixed
+ * with its neighbours' while the heights stay (:745-750), beat ticks dimmer where they are close together.
+ * Without the flag all three rules fall back to BARS_ONLY_SH (L8 behaviour). */
+#ifdef V2_L10BLINK
+#define BAR2_SH(sh) ((sh) >= 1)		/* 2-px bar line */
+#define COLSM_SH(sh) ((sh) >= 1)	/* colour / cream layer smoothed [1 2 1] */
+#define C_BEAT(sh) ((sh) >= 1 ? mix(0xA534, 0, 5) : 0xA534)	/* beat ticks at ~0.69 */
+#else
+#define BAR2_SH(sh) BARS_ONLY_SH(sh)
+#define COLSM_SH(sh) BARS_ONLY_SH(sh)
+#define C_BEAT(sh) 0xA534
+#endif
 #define BSC(sh) (~((sh) + 1))	/* V4n32: sh -1 -> -1 (still < 0) */		/* raw_col / col_prof sc < 0: this band scale, e_first = the column of c 0 */
 HOT static void raw_col(struct wraw *r, int c, const volatile u16 *e, u32 n, s32 e_first, int sc)
 {
 	u32 sr = 0, sg = 0, sb = 0, sw = 0;	/* PWV5: height-weighted colour sums over the column (V3c) */
+	u32 ma = 0, mb = 0, mc = 0;		/* R24K13: see struct wraw */
+	u32 bs = 0;				/* R24L5: the winning entry's band sum */
 	s32 e0;
 	int cnt, i;
 	r->kind = 0; r->a = r->b = r->c = r->h = 0;
+	r->ma = r->mb = r->mc = 0;
 	if (sc < 0) {		/* the band: absolute column e_first + c (V4n27z) */
 		s32 a = e_first + c;
 		if (a < 0)
@@ -1549,12 +1735,16 @@ HOT static void raw_col(struct wraw *r, int c, const volatile u16 *e, u32 n, s32
 			u32 h = (w >> 8) & 31;
 			r->kind = 3;
 			if (h >= r->h) { r->h = h; r->a = w & 7; }
+			ma += (w & 7) * (h + 1);
+			mb += h + 1;
 		} else if (w & 1) {
 			u32 lo = (w >> 1) & 31, mi = (w >> 6) & 31, hi = (w >> 11) & 31;
+			/* R24L5 (M2, user: the waves look almost always the same): the column shows ONE entry, the one
+			 * with the largest low + mid + high (rx3 fw_wave.h:319-335), not each band's own maximum -- the
+			 * maxima came from different hits, so every column was full and the envelope flat */
+			if (r->kind != 1 || lo + mi + hi > bs) { bs = lo + mi + hi; r->a = lo; r->b = mi; r->c = hi; }
 			r->kind = 1;
-			if (lo > r->a) r->a = lo;
-			if (mi > r->b) r->b = mi;
-			if (hi > r->c) r->c = hi;
+			ma += lo; mb += mi; mc += hi;
 		} else {
 			u32 h = (w >> 2) & 31;
 			if (r->kind != 1) {
@@ -1573,6 +1763,7 @@ HOT static void raw_col(struct wraw *r, int c, const volatile u16 *e, u32 n, s32
 				 * tallest entry's hue (the kick) painted bass-heavy tracks all red */
 		r->a = udiv(sr * 4, sw); r->b = udiv(sg * 4, sw); r->c = udiv(sb * 4, sw);
 	}
+	if (r->kind == 1 || r->kind == 3) { r->ma = ma; r->mb = mb; r->mc = mc; }
 	if (r->kind == 1)
 		r->h = r->a > r->b ? (r->a > r->c ? r->a : r->c) : (r->b > r->c ? r->b : r->c);
 }
@@ -1596,7 +1787,10 @@ HOT static void look_rgb(u16 *cb, int h, u32 r, u32 g, u32 b)
 	u32 m = r > g ? (r > b ? r : b) : (g > b ? g : b), inv;
 	u16 core;
 	int d;
-	if (h < 0 || !m) { cb[0] = wc_bg; return; }
+	if (h < 0) { cb[0] = wc_bg; return; }
+	/* R24K3 (audit: 3 color "incompleto"): colour all zero but col_prof gave a height from the neighbours
+	 * (sm3) -> rows 1..h were left uninitialised (stack garbage / holes). Fill them with a neutral grey. */
+	if (!m) { for (d = 0; d <= h; d++) cb[d] = d ? rgb8(96, 96, 96) : wc_bg; return; }
 	core = rb_hue(r, g, b, m);
 	if (in_wave)
 		core = mix(0, core, 13);
@@ -1609,15 +1803,17 @@ HOT static void look_rgb(u16 *cb, int h, u32 r, u32 g, u32 b)
 }
 
 /* the BLUE look: per column a ramp from the edge colour to the core, both picked by the whiteness */
-HOT static void look_blue(u16 *cb, int h, u32 w)
+/* R24K13: w16 = the whiteness x 16 (0..112); a fraction (far zooms only) mixes the two neighbouring colours */
+HOT static void look_blue(u16 *cb, int h, u32 w16)
 {
 	u16 core, edge;
-	u32 inv;
+	u32 inv, w, f;
 	int d;
 	if (h < 0) { cb[0] = wc_bg; return; }
-	if (w > 7) w = 7;
+	if (w16 > 112) w16 = 112;
+	w = w16 >> 4; f = w16 & 15;
 	if (in_wave) {
-		core = mix(0x2B7A, 0x2C39, (w * 16) / 7);	/* #2F6FD2 -> #2C86C8 */
+		core = mix(0x2B7A, 0x2C39, udiv(w16, 7));	/* #2F6FD2 -> #2C86C8 */
 		edge = 0x1A54;				/* #1E4BA6 */
 	} else {
 		/* HALFBLUE (B2/B3, work/blue3000/BLUE_AUDIT.md §1.2): the CDJ-3000's Blue drawer -- 's 8 static
@@ -1633,7 +1829,7 @@ HOT static void look_blue(u16 *cb, int h, u32 w)
 			0x757F,	/* #73AEFF */
 			0xCF3F,	/* #CEE7FF */
 		};
-		core = B3K[w];
+		core = f && w < 7 ? mix(B3K[w], B3K[w + 1], f) : B3K[w];
 		for (d = 0; d <= h; d++)
 			cb[d] = core;
 		cb[h + 1] = wc_bg;
@@ -1969,7 +2165,7 @@ static void wave_col(int c, int k, const volatile u16 *e, u32 n, s32 e_first, in
 HOT static int col_prof(int c, const volatile u16 *e, u32 n, s32 e_first, int sc, u16 *cb)
 {
 	struct wraw p, q, r;
-	int top = -1, look;
+	int top = -1, look, far, csm;
 	raw_col(&q, c, e, n, e_first, sc);
 	if (!q.kind) {
 		cb[0] = wc_bg;
@@ -1997,14 +2193,19 @@ HOT static int col_prof(int c, const volatile u16 *e, u32 n, s32 e_first, int sc
 		}
 	} else if (look == 0 && q.kind != 1)
 		look = 1;			/* 3BAND without band data (BLUE detail): the RGB look */
+	/* R24L5 (M2): the [1 2 1] smoothing of the heights only at the far zooms (the BANDFLICK rule, where it keeps
+	 * the R24K12 blink away); nearer, each column keeps its own entry as rx3 / the 3000 (no smoothing) */
+	far = sc < 0 ? BARS_ONLY_SH(~sc - 1) : BARS_ONLY_SC256((u32)sc);
+	csm = sc < 0 ? COLSM_SH(~sc - 1) : far;	/* R24L10: the colour rule reaches two zooms nearer than the heights' */
 	if (look == 0) {
-		u32 lo = sm3(p.a, q.a, r.a), mi = sm3(p.b, q.b, r.b), hi = sm3(p.c, q.c, r.c);
+		u32 lo = far ? sm3(p.a, q.a, r.a) : q.a, mi = far ? sm3(p.b, q.b, r.b) : q.b,
+		    hi = csm ? sm3(p.c, q.c, r.c) : q.c;	/* R24L10: the cream layer (1-px white spikes) */
 		look_3band(cb, lo, mi, hi);
 		top = bandh(udiv(lo * 6, 5));
 		if (bandh(B3_HI(hi)) > top) top = bandh(B3_HI(hi));
 		if (bandh(B3_MI(mi)) > top) top = bandh(B3_MI(mi));
 	} else {
-		u32 h = sm3(p.h, q.h, r.h);
+		u32 h = far ? sm3(p.h, q.h, r.h) : q.h;
 		/* PHASEWAVE: the master mini (sc > 0) in BLUE / RGB as the CDJ-3000's DetailedWaveformDrawer
 		 * (renderWaveform_new: channel 0's height forced >= 1 at) -- every column with
 		 * data inside the track shows at least its centre row: a 1-px centre line through silence / quiet
@@ -2014,9 +2215,40 @@ HOT static int col_prof(int c, const volatile u16 *e, u32 n, s32 e_first, int sc
 			/* V3rc8s (user: BLUE unchanged on a real track -- the high band alone put most columns near white):
 			 * whiteness = the high band's SHARE of the column (the 3000: blue body, white only where hats
 			 * dominate): 14 x hi / (lo + mi + hi), 0..7 */
-			u32 w = q.kind == 3 ? q.a : q.kind == 1 ? udiv(q.c * 14, q.a + q.b + q.c + 1) :
-				udiv(q.c * 14, q.a + q.b + q.c + 1);
+#define BLUE_W(v) ((v).kind == 3 ? (v).a : udiv((v).c * 14, (v).a + (v).b + (v).c + 1))
+			u32 w = BLUE_W(q);
+			/* R24K12 (deck: BLUE / 3 color blink in the whites at the far zooms; 3BAND does not): 3BAND smooths
+			 * its band values over the neighbours (sm3 above), BLUE / RGB took the colour of the column alone
+			 * -- a 1-px near-white column between dark ones, which the sub-pixel scroll turns on and off.
+			 * Zoomed out (the BANDFLICK rule) the whiteness / hue is smoothed [1 2 1] as the height is.
+			 * R24K13 (deck: K12 left a small blink): two more causes. (A) one entry of the 13..26 in a column
+			 * decided its colour (BLUE: the tallest entry's whiteness; bands: each band's own maximum, so one hat
+			 * made the column white) -> the colour is now the column's MEAN (raw_col's ma / mb / mc; BLUE entries
+			 * weighted by height, as PWV5 already is, V3c). (B) BLUE rounded the smoothed whiteness to one of 8
+			 * colours, so neighbours still jumped a whole colour -> whiteness x 16, look_blue mixes. */
+#define BLUE_W16(v) ((v).kind == 3 ? udiv((v).ma * 16, (v).mb) : udiv((v).mc * 224, (v).ma + (v).mb + (v).mc + 1))
+			if (csm) {
+				u32 wp = BLUE_W16(p), wr = BLUE_W16(r);
+				w = BLUE_W16(q);
+				if (wp > 112) wp = 112;
+				if (w > 112) w = 112;
+				if (wr > 112) wr = 112;
+				w = sm3(wp, w, wr);
+			} else {
+				if (w > 7) w = 7;
+				w <<= 4;
+			}
 			look_blue(cb, top, w);
+		} else if (csm && q.kind == 1) {
+			/* R24K13 (A): the hue from the column's band sums, not its maxima (the look normalises
+			 * the scale away; kept under 2^22 for rb_hue's x 256) */
+			u32 pg = udiv(p.mb * 2, 5), g = udiv(q.mb * 2, 5), rg = udiv(r.mb * 2, 5);
+			u32 cr = sm3(p.ma * p.ma, q.ma * q.ma, r.ma * r.ma), cg = sm3(pg * pg, g * g, rg * rg),
+			    cl = sm3(p.mc * p.mc, q.mc * q.mc, r.mc * r.mc);
+			while ((cr | cg | cl) >> 22) { cr >>= 2; cg >>= 2; cl >>= 2; }	/* the master mini's wide columns */
+			look_rgb(cb, top, cr, cg, cl);
+		} else if (csm) {
+			look_rgb(cb, top, sm3(p.a, q.a, r.a), sm3(p.b, q.b, r.b), sm3(p.c, q.c, r.c));
 		} else if (q.kind == 1) {	/* hue from the bands, squared (as PWV5's saturated colours); V3e1
 						 * (audit X1/X5: a green band where rekordbox is red / violet): the mid
 						 * band weighs 2/5 in the hue -- on real PWV7 data mid ~ low, and mid ->
@@ -2421,8 +2653,13 @@ static int wave_band(void)
 				}
 				/* V3e1 (audit Q8): 1 px, 10 tall, beats #A6A6A6, bars red, at the 3000's rows */
 				(void)len;
-				fill(WAVE_X0 + col, 141, 1, 10, down ? C_RED : 0xA534);
-				fill(WAVE_X0 + col, b_shrink ? 215 : 279, 1, 10, down ? C_RED : 0xA534);
+				/* L4 blink opt 1: far-zoom bars 2 px at ~0.69 (as hwband.inc) */
+				{
+					int far = BARS_ONLY_SH(sh), w = down && BAR2_SH(sh) && col + 1 < WAVE_N ? 2 : 1;
+					u16 tc = down ? (far ? mix(C_RED, 0, 5) : C_RED) : C_BEAT(sh);
+					fill(WAVE_X0 + col, 141, w, 10, tc);
+					fill(WAVE_X0 + col, b_shrink ? 215 : 279, w, 10, tc);
+				}
 			}
 		}
 	}
@@ -3375,7 +3612,10 @@ HOTSW static void ov_build(int mono)
 				if (wave_type == 2) {		/* BLUE: whiteness = the high band's share (as the band) */
 					ov_col3k(x, ov_bluec(udiv((u32)(t - ab) * 14, (u32)t + 1)), ov_rows(t), ov_rows(ab));
 				} else if (wave_type == 1) {	/* RGB: hue low/mid/high, the 3000 shading */
-					u16 c = norm565(a * a, (ab - a) * (ab - a), (t - ab) * (t - ab));
+					/* R24K3: mid weighs 2/5 as in the detail (col_prof): the same track had a green
+					 * overview and a red / violet detail */
+					u32 gm = udiv((u32)(ab - a) * 2, 5);
+					u16 c = norm565(a * a, gm * gm, (t - ab) * (t - ab));
 					if (in_wave) c = mix(0, c, 13);
 					ov_col3k(x, c, ov_rows(t), ov_rows(ab));
 				} else {		/* OVSHAPE2 (user, deck 2026-11-17): 3BAND follows UTILITY WAVEFORM
@@ -4040,10 +4280,24 @@ static void band_extras(int lab)
 {
 	int ck = cue_next_cm();
 	if (ck) {	/* V4b1: the next cue's comment, small white text in the band's top margin (the 3000 shows it by the cue) */
+#ifdef V2_CJK
+		const u16 *cm = cue_t[ck - 1].cm;
+		u8 be[CUE_CM * 2];
+		int n = 0, w;
+		while (n < CUE_CM - 1 && cm[n]) {
+			be[2 * n] = (u8)(cm[n] >> 8);
+			be[2 * n + 1] = (u8)cm[n];
+			n++;
+		}
+		w = row_text_w(&f_s, be, n) + 8;
+		fill(WAVE_X0 + 4, CUE_CM_Y, w, 14, C_BLACK);
+		text_u16(&f_s, WAVE_X0 + 8, CUE_CM_Y + 1, be, n, WAVE_X0 + 4 + w, C_WHITE, C_BLACK);
+#else
 		const char *cm = cue_t[ck - 1].cm;
 		int w = text_w(&f_s, cm) + 8;
 		fill(WAVE_X0 + 4, CUE_CM_Y, w, 14, C_BLACK);
 		text(&f_s, WAVE_X0 + 8, CUE_CM_Y + 1, cm, C_WHITE, C_BLACK);
+#endif
 	}
 	if (lab) {
 		int w = text_w(&f_s, "MASTER PLAYER") + 10, x = WAVE_X0 + V2_PLAYHEAD - w / 2;
@@ -5578,7 +5832,7 @@ static void player(void)
 #define C_RAIL 0x39E7	/* #3C3C3C */
 #define C_POP 0x18C3	/* #191919 pop-up */
 #define C_POPF 0xAD75	/* #AFAFAF pop-up frame */
-#define C_CYAN 0x05BC	/* #00B4E6 */
+#define C_CYAN 0x03FC	/* #007DE1 (K14, claims audit 3426: the 3000 has no #00B4E6; editing / selection = C_SEL; was 0x05BC) */
 #define C_KEYG 0x07E0	/* #00FF00 harmonic key cell (V3rc8t audit: c017) */
 
 enum { M_NONE, M_PLAYER, M_BROWSE, M_SHORTCUT, M_PINFO };
@@ -5611,6 +5865,13 @@ HOT static int row_text_w(const struct font *f, const volatile u8 *t, int n)
 		if (ch == 0xFFFA || ch == 0xFFFB)
 			continue;
 		g = glyph(f, ch);
+#ifdef V2_CJK
+		if (!g) {
+			u32 t = cjk_find(ch);
+			if (t != CJK_NONE)
+				w += cjk_adv(t);
+		}
+#endif
 		w += g ? g->adv : 0;
 	}
 	return w;
@@ -6002,7 +6263,7 @@ static u32 sort_id(int sid)
 	return u16be(SLOT(1, 0) + 0x14);
 }
 static int sort_extra(u32 id) { return id && id != 0x83 && id != 0x85 && id != 0x8B && id != 0xA1 && id != 0xA2; }
-#define C_SORTB 0x453E		/* #41A6F5 the active sort column */
+#define C_SORTB 0x03FC		/* #007DE1 the active sort column (K14, claims audit 3696: NT_ColorList c054; was #41A6F5 0x453E) */
 static void hdr_lbl(int x, const char *s, int on, int arrow)
 {
 	u16 c = on ? C_SORTB : C_LBL;
@@ -7045,7 +7306,8 @@ static void utility(int sid)
 	if (need(11, hmix(cat, g_vn ? g_ver[g_vn - 1] + g_vn : 0))) {
 		fill(0, 0, W, 64, C_BAR);
 		text(&f_m, 16, 18, "UTILITY", C_WHITE, C_BAR);
-		text_r(&f_m, 786, 18, "Cueline", C_GREY, C_BAR);	/* RELAUDIT (user, v4.1): the project name (was "by feers") */
+#define UT_NAME "Cueline, by Feres DJ"	/* L4 (user, as R24K15); was "Cueline" (RELAUDIT v4.1) */
+		text_r(&f_m, 786, 18, UT_NAME, C_GREY, C_BAR);
 		if (g_vn) {	/* the value is "Ver 1.87+": shown as the 3000's "Ver.1.87+" */
 			char b[20];
 			int i, j = 0;
@@ -7057,7 +7319,7 @@ static void utility(int sid)
 				b[j++] = (char)g_ver[i];
 			}
 			b[j] = 0;
-			text_r(&f_m, 786 - text_w(&f_m, "Cueline") - 12, 18, b, C_LBL, C_BAR);
+			text_r(&f_m, 786 - text_w(&f_m, UT_NAME) - 12, 18, b, C_LBL, C_BAR);
 		}
 		fill(0, 64, 64, STRIP_Y - 64, C_BLACK);
 		for (k = 0; k < 6; k++) {	/* V3rc6: the 3000's tiles -- #232323, focused #254580, label #969696 / white */
@@ -7490,8 +7752,21 @@ static void letter_jump(int cursor_k, int y0, int rh)
 		set_ramp(C_WHITE, C_POP);
 		{	/* V3rc1: the 3000's big letter -- f_m at 3x (f_xl has digits only) */
 			const struct glyph *g = glyph(&f_m, c);
+#ifdef V2_CJK
+			if (g) {
+				draw_glyph_s(&f_m, 430 - 3 * g->w / 2, 241 - 3 * f_m.h / 2, c, 3);
+			} else {
+				/* atlas has no kana / kanji / hangul / Cyrillic / Greek: stock cell at 3x */
+				u32 t = cjk_find(c);
+				if (t != CJK_NONE) {
+					int cw = (t & 0x8000) ? 28 : 24, ch = (t & 0x8000) ? 27 : 23;
+					cjk_draw_s(430 - 3 * cw / 2, 241 - 3 * ch / 2, t, 3);
+				}
+			}
+#else
 			int gw = g ? g->w : 10;
 			draw_glyph_s(&f_m, 430 - 3 * gw / 2, 241 - 3 * f_m.h / 2, c, 3);
+#endif
 		}
 		lj_on = pend = 1;
 	} else if (lj_on) {
@@ -7810,7 +8085,7 @@ static void browse(void)
 	u32 tid = u16be(SLOT(0, 0) + 0x14), sid1 = sort_id(sid);
 	int src = sid == 0x00 && (is_src_icon(u16be(SLOT(0, 1) + 0x14)) || link_list());	/* V4n31a: + the LINK list */
 	int root = sid == 0x00 && !src && is_src_icon(tid);
-	int tracks, two, info = sid == 0x06, x1, y0 = skb ? V3_SROW_Y0 : V3_ROW_Y0, rh = skb ? V3_SROW_H : V3_ROW_H;
+	int tracks, two, info = BINFO(sid), x1, y0 = skb ? V3_SROW_Y0 : V3_ROW_Y0, rh = skb ? V3_SROW_H : V3_ROW_H;
 	mq_xmax = info ? PANE2_X - 8 : W;	/* V3rc8: the marquee's visible edge */
 	int rows_drawn = 0, ymax = skb ? 294 : STRIP_Y;
 	u32 base, nh0 = 0, nh_now = 0;
@@ -8095,6 +8370,11 @@ static int screen_mode(void)
 	if (sid == 0x08)	/* V4n (deck: INFO while playing = stock's empty screen, garbled): ours whenever a
 				 * track is loaded, even before MAIN fills the rows (title / key from our own copy) */
 		return u16len(SLOT(0, 1)) || u32be(DECK + 0x60) ? M_PINFO : M_NONE;
+	if (BINFO(sid))	/* R24K12: + 0x07, the LINK one. 2.4 (deck photo work/r23/cdj1.jpeg: INFO pressed in browse = never-drawn white panel, only
+				 * our artwork box): as V4n's player INFO (0x08), browse INFO is ours as soon as it is up, even
+				 * before MAIN fills the rows (LINK: slow) -- handed to stock with nothing to redraw, it composed
+				 * surfaces nobody painted. info_pane / the rows draw placeholders for empty slots. */
+		return M_BROWSE;
 	if (sid == 0x02)
 		return u16be(SLOT(0, 1) + 0x28) ? M_BROWSE : M_PLAYER;
 	/* NAVART (emu, every transition captured per vsync): 0x01 = TAG LIST's medium level ("TAG LIST", rows =
@@ -8291,6 +8571,211 @@ static int hide_win(volatile u8 *w)	/* kept out of the composition on the screen
  * finds the window "composed", takes it over and repaints as before. */
 u32 v2_comp_hid, v2_comp_n;
 static void frame_tick_late(void);
+#if defined(V2_HUD) && defined(V2_USBLOG)
+/* R24K7n (DEV only): deck still shows browse -> INFO as a white panel with own_mode = M_BROWSE on 0x06 (R24K6r).
+ * 'WIN1' records: on sid 0x06, every window in use in the pool (ANY layer), 7 a record, 3 full scans after
+ * entering 0x06 then one every 5 s. Runs from the compose hook, so it logs even when paint_frame never runs.
+ *   k1 sid | screen_mode << 8 | own_mode << 12 | ro_ok << 16 | trans_from << 17 (4b) | scan << 21 (4b) | UPD << 25
+ *   k2 v2_comp_n  k3 v2_comp_hid  k4 v2_frames  k5 first pool index of this record | in-use count << 9
+ *   per window (3 words): A = z & 0xFF | layer==LAYER0 << 8 | composited(w[7]&8) << 9 | oclass << 10 |
+ *     hide_win << 12 | pool idx << 13 | (layer & 0x3FF) << 21;  B = w | h << 11;  C = x & 0x7FF | (y & 0x7FF) << 11 */
+/* R24K10n (DEV only): 'SID1', ONE record per change of screen id (no window scan), and one more ("settled") a second
+ * after the last change. It is what K8n / K9n were after -- which screen the deck is on when INFO is pressed over a
+ * LINK browse, and whether it is ours -- without touching any behaviour (K10 = K6r). At most one record per 120 ms;
+ * changes in between stay in the history words.
+ *   k1 sid | screen_mode << 8 | ro_ok << 16 | trans_from << 17 (4b) | UPD << 25 | settled << 26 | own_now << 27
+ *   k2 v2_comp_n  k3 v2_comp_hid  k4 v2_frames  k5 v2_epoch
+ *   k6 SLOT(0,0)+0x14 (10b) | SLOT(0,0)+0x28 (10b) << 10 | SLOT(0,1)+0x28 (10b) << 20   (the browse list counts)
+ *   k7 ef_base0  k8 ef_notown (paint_frame's early returns since boot)
+ *   k10..k17 the last 8 changes, newest first: sid | previous sid << 8 | ms on the previous one (cap 0x7FFF) << 16 */
+static u32 wl_tl;	/* now_ms() of the last SID1 / WIN1 record: 120 ms apart, whichever it was */
+static void sid_log(u32 t)
+{
+	static int last = -1;
+	static u32 hist[8], tc, pend, settle;
+	u32 k[26], i, c;
+	int sid = MODEL[7];
+	if (UPD_STATE)
+		return;
+	if (sid != last) {
+		u32 dt = last < 0 ? 0 : t - tc;
+		for (i = 7; i > 0; i--)
+			hist[i] = hist[i - 1];
+		hist[0] = (u32)sid | ((u32)last & 0xFF) << 8 | (dt > 0x7FFF ? 0x7FFF : dt) << 16;
+		last = sid;
+		tc = t;
+		pend = settle = 1;
+	}
+	if (!pend && !(settle && t - tc >= 1000))
+		return;
+	if (t - wl_tl < 120)
+		return;
+	for (i = 0; i < 26; i++)
+		k[i] = 0;
+	k[0] = 0x53494431u;	/* 'SID1' */
+	k[1] = (u32)sid | ((u32)screen_mode() & 15) << 8 | (u32)ro_ok() << 16 | ((u32)trans_from & 15) << 17 |
+	       (UPD_STATE ? 1u : 0u) << 25 | (pend ? 0u : 1u) << 26 | (own_now ? 1u : 0u) << 27;
+	k[2] = v2_comp_n & 0x7FFFFFFF;
+	k[3] = v2_comp_hid & 0x7FFFFFFF;
+	k[4] = v2_frames & 0x7FFFFFFF;
+	k[5] = v2_epoch & 0x7FFFFFFF;
+	c = u16be(SLOT(0, 0) + 0x14);
+	k[6] = c > 0x3FF ? 0x3FF : c;
+	c = u16be(SLOT(0, 0) + 0x28);
+	k[6] |= (c > 0x3FF ? 0x3FF : c) << 10;
+	c = u16be(SLOT(0, 1) + 0x28);
+	k[6] |= (c > 0x3FF ? 0x3FF : c) << 20;
+	k[7] = ef_base0 & 0x7FFFFFFF;
+	k[8] = ef_notown & 0x7FFFFFFF;
+	for (i = 0; i < 8; i++)
+		k[10 + i] = hist[i];
+	if (!pend)
+		settle = 0;
+	pend = 0;
+	wl_tl = t;
+	usblog_push(k, t);
+}
+/* R24K17n2 (DEV only; deck K16r: no cover in the player header / player INFO, black box in browse INFO): 'ART2', on
+ * EVERY screen, sampled each 500 ms and logged when anything changed or every 3 s. Reads only.
+ *   k1 sid | screen_mode << 8 | own_mode << 12 | (DECK + 0x60 != 0) << 16 | has-art bits of SLOT(0, 0..8) + 0x1C << 17
+ *   k2 SLOT(0,0) + 0x1C   k3 SLOT(0,0) + 0x24   k4 ldart_diag()   k5 LDART seq   k6 LDART rbid   k7 LDART length
+ *   k8 / k9 ART_BIG: sum / non-zero count of every 16th pixel (of 120 x 121)
+ *   k10 / k11 LDART pixels: the same (of 13104)   k12 / k13 ART_C (the kept copy): the same
+ *   k14 art_tag   k15 art_tid()   k16 DECK + 0x60   k17 DECK + 0x7C   k18 LDART trailer   k19 v2_frames */
+static void art_log(u32 t)
+{
+	static u32 ts, tp, key;
+	const volatile u16 *lp = (const volatile u16 *)(LDART + 16);
+	u32 k[26], i, s, nz, h;
+	if (UPD_STATE || t - ts < 500)
+		return;
+	ts = t;
+	for (i = 0; i < 26; i++)
+		k[i] = 0;
+	k[0] = 0x41525432u;	/* 'ART2' */
+	k[1] = (u32)MODEL[7] | ((u32)screen_mode() & 15) << 8 | ((u32)own_mode & 15) << 12 | (u32)(u32be(DECK + 0x60) != 0) << 16;
+	for (i = 0; i < 9; i++)
+		k[1] |= (u32)(u32be(SLOT(0, i) + 0x1C) != 0) << (17 + i);
+	k[2] = u32be(SLOT(0, 0) + 0x1C) & 0x7FFFFFFF;
+	k[3] = u32be(SLOT(0, 0) + 0x24) & 0x7FFFFFFF;
+	k[4] = ldart_diag() & 0x7FFFFFFF;
+	k[5] = u32be(LDART + 4) & 0x7FFFFFFF;
+	k[6] = u32be(LDART + 8) & 0x7FFFFFFF;
+	k[7] = u32be(LDART + 12) & 0x7FFFFFFF;
+	for (s = nz = 0, i = 0; i < 120 * 121; i += 16) {
+		u32 v = ART_BIG[i];
+		s += v;
+		nz += v != 0;
+	}
+	k[8] = s & 0x7FFFFFFF;
+	k[9] = nz;
+	for (s = nz = 0, i = 0; i < 13104; i += 16) {
+		u32 v = lp[i];
+		s += v;
+		nz += v != 0;
+	}
+	k[10] = s & 0x7FFFFFFF;
+	k[11] = nz;
+	for (s = nz = 0, i = 0; i < 120 * 121; i += 16) {
+		u32 v = ((const volatile u16 *)ART_C)[i];
+		s += v;
+		nz += v != 0;
+	}
+	k[12] = s & 0x7FFFFFFF;
+	k[13] = nz;
+	k[14] = art_tag & 0x7FFFFFFF;
+	k[15] = art_tid() & 0x7FFFFFFF;
+	k[16] = u32be(DECK + 0x60) & 0x7FFFFFFF;
+	k[17] = u32be(DECK + 0x7C) & 0x7FFFFFFF;
+	k[18] = u32be(LDART + 16 + 26208) & 0x7FFFFFFF;
+	for (h = 0, i = 1; i < 18; i++)
+		h = h * 0x01000193 ^ k[i];
+	if (h == key && t - tp < 3000)
+		return;
+	if (t - wl_tl < 120) {	/* keep the 120 ms spacing of the log: try again on the next frame */
+		ts = t - 500;
+		return;
+	}
+	key = h;
+	tp = t;
+	wl_tl = t;
+	k[19] = v2_frames & 0x7FFFFFFF;
+	usblog_push(k, t);
+}
+static void win_log(void)
+{
+	static u32 scans, idx, nuse, te;
+	static int insid;
+	u32 k[26], t = now_ms(), i, n = 0;
+	sid_log(t);
+	art_log(t);
+	if (!BINFO(MODEL[7])) {	/* R24K12n: + 0x07; R24K10n: the window scan on sid 0x06 only again, exactly as K7n (never froze on the deck) */
+		insid = 0;
+		return;
+	}
+	if (!insid) {
+		insid = 1;
+		scans = 0;
+		idx = 0;
+		nuse = 0;
+		te = t;
+	}
+	if (t - wl_tl < 120)
+		return;
+	if (scans >= 3) {
+		if (t - te < 5000)
+			return;
+		te = t;
+		scans = 2;
+	}
+	wl_tl = t;
+	for (i = 0; i < 26; i++)
+		k[i] = 0;
+	if (!idx && !scans) {	/* R24K15n: 'ART1' once per INFO entry -- the big-image pointers info_pane reads (deck: no
+				 * artwork in INFO over browse); k[2..10] = SLOT(0, 0..8) + 0x24, k[11..19] = SLOT(1, 0..8) + 0x24 */
+		static u32 art_te;
+		if (t - art_te > 1000) {
+			art_te = t;
+			k[0] = 0x41525431u;	/* 'ART1' */
+			k[1] = (u32)MODEL[7];
+			for (i = 0; i < 9; i++) {
+				k[2 + i] = u32be(SLOT(0, i) + 0x24);
+				k[11 + i] = u32be(SLOT(1, i) + 0x24);
+			}
+			usblog_push(k, t);
+			return;
+		}
+	}
+	k[0] = 0x57494E31u;	/* 'WIN1' */
+	k[1] = (u32)MODEL[7] | ((u32)screen_mode() & 15) << 8 | ((u32)own_mode & 15) << 12 | (u32)ro_ok() << 16 |
+	       ((u32)trans_from & 15) << 17 | (scans & 15) << 21 | (UPD_STATE ? 1u : 0u) << 25;
+	k[2] = v2_comp_n & 0x7FFFFFFF;
+	k[3] = v2_comp_hid & 0x7FFFFFFF;
+	k[4] = v2_frames & 0x7FFFFFFF;
+	k[5] = idx;
+	for (; idx < 256 && n < 7; idx++) {
+		volatile u8 *w = WPOOL + 160 * idx;
+		u32 ly;
+		if (!(u32be(w) & 0x40000000))
+			continue;
+		ly = u32be(w + 28);
+		nuse++;
+		k[6 + 3 * n] = ((u32)wz(w) & 0xFF) | (ly == LAYER0 ? 1u : 0u) << 8 | (u32)((w[7] >> 3) & 1) << 9 |
+			       ((u32)oclass(w) & 3) << 10 | (u32)(ly == LAYER0 && hide_win(w)) << 12 | (idx & 0xFF) << 13 |
+			       (ly & 0x3FF) << 21;
+		k[7 + 3 * n] = ((u32)u16be(w + 8) & 0x7FF) | ((u32)u16be(w + 10) & 0x3FF) << 11;
+		k[8 + 3 * n] = (u32be(w + 84) & 0x7FF) | (u32be(w + 88) & 0x7FF) << 11;
+		n++;
+	}
+	k[5] |= (nuse & 0x1FF) << 9;
+	if (idx >= 256) {
+		idx = 0;
+		nuse = 0;
+		scans++;
+	}
+	usblog_push(k, t);
+}
+#endif
 int v2_compose_hide(u32 win)
 {
 	volatile u8 *w = (volatile u8 *)win;
@@ -8299,6 +8784,9 @@ int v2_compose_hide(u32 win)
 	CRUMB(10);
 	own_mode = screen_mode();
 	frame_tick_late();		/* A10: the tick that does not depend on stock drawing a window */
+#if defined(V2_HUD) && defined(V2_USBLOG)
+	win_log();
+#endif
 	r = !w || !(w[7] & 8) || hide_win(w);	/* stock's own test first: not "composited" = not composed */
 	if (w && (w[7] & 8) && r)
 		v2_comp_hid++;
@@ -8420,7 +8908,7 @@ static void manage(void)
 	for (i = j = 0; i < n_hidden; i++) {
 		volatile u8 *w = hidden[i];
 		int z = hidden_z[i];
-		int keep = (own_now && hide_win(w)) || (MODEL[7] == 0x06 && info_z(z));
+		int keep = (own_now && hide_win(w)) || (BINFO(MODEL[7]) && info_z(z));
 		if (!(u32be(w) & 0x40000000) || wz(w) != z)
 			continue;		/* freed or reused since: forget it */
 		if (keep) {
@@ -8912,6 +9400,14 @@ static void frame_check(void)
 	if (own_mode == M_SHORTCUT || own_mode == M_PINFO)
 		wait_latch();
 	CRUMB(11);
+	/* R24K9 (deck: K8n HUNG entering INFO; K6/K7 showed the white panel but came back): K8's own_live() made only
+	 * the skip hooks read the screen NOW while everything manage() keeps (own_now / own_mode, the hidden windows'
+	 * "composited" bits, the pop-up backup, the text styles) stayed on the OLD screen until the next flip -- a mixed
+	 * state. The hand-off is whole now: an ownership change inside an epoch re-runs manage(), the hooks follow
+	 * own_now again (as K7). */
+	/* R24K10 (deck: K9n froze too -- the panel stayed on browse when INFO was pressed, the deck alive): K9's re-run of
+	 * manage() inside an epoch is gone. Ownership is decided once per flip again, exactly as R24K6r (the last build
+	 * that never froze on the deck). K10 changes NO behaviour against K6r: the DEV build only adds the SID1 record. */
 	if (seen_epoch != v2_epoch) {
 		seen_epoch = v2_epoch;
 		manage();
@@ -8974,12 +9470,22 @@ int v2_wave_skip(void)
 }
 
 u32 v2_ndraw, v2_nrect;
+/* R24K8 (deck, browse -> INFO: the whole top area a never-drawn white surface over STOCK's deck area -- photo
+ * work/r23/cdj1.jpeg shows stock's "NEEDLE COUNTDOWN" strip, so the screen was NOT ours): own_now / own_mode are
+ * cached by manage() once per epoch (the pass's first draw callback). A screen change that lands on a screen we
+ * do not own after that, in the same pass, found the hooks below still answering for the OLD screen: stock's
+ * one and only draw of its new top window (z 128..134 = O_OWN on the old browse) was skipped, stock then composed
+ * it (the compose gate reads the screen NOW: not ours) and never drew it again -- white until the next screen
+ * change. As the compose gate (F2): the skip hooks ask the screen NOW too; not owned = stock draws everything. */
+/* R24K9: K8n hung on the deck with the hooks reading the screen on their own; they follow manage()'s state again
+ * (K7), and frame_check() re-runs manage() when the ownership changes inside an epoch. */
+static int own_live(void) { return own_now; }
 int v2_draw_skip(u32 win)
 {
 	volatile u8 *w = (volatile u8 *)win;
 	v2_ndraw++;
 	frame_check();
-	if (!own_now || !w || u32be(w + 28) != LAYER0 || !ours_w(w)) {
+	if (!own_live() || !w || u32be(w + 28) != LAYER0 || !ours_w(w)) {
 		HK(1, w, 0);
 		return 0;
 	}
@@ -9010,7 +9516,7 @@ static int v2_rect_skip_q(u32 desc)
 static int desc_ours(u32 desc)
 {
 	int i;
-	if (!own_now)
+	if (!own_live())
 		return 0;
 	for (i = 0; i < 256; i++) {
 		volatile u8 *w = WPOOL + 160 * i;
@@ -9044,7 +9550,7 @@ int v2_text_skip(u32 win)
 	volatile u8 *w = (volatile u8 *)win;
 	v2_ntext++;
 	CRUMB(26);
-	if (!own_now || !w || u32be(w + 28) != LAYER0 || !ours_w(w)) {
+	if (!own_live() || !w || u32be(w + 28) != LAYER0 || !ours_w(w)) {
 		HK(5, w, 0);
 		return 0;
 	}
@@ -9437,7 +9943,16 @@ static int paint_frame(u32 base)
 			v2_trans_sid = MODEL[7] | (u32)u16be(SLOT(0, 0) + 0x14) << 8 | (u32)UPD_STATE << 24;
 		}
 		cache_stale = 1;
-		trans_from = M_NONE;
+		/* R24K10: as R24K6r. (Suspect, NOT changed yet: a base == 0 pass on a screen we own clears the hold too, so a
+		 * browse whose list is still empty -- LINK: slow -- can answer M_NONE next. SID1's ef_base0 / trans_from
+		 * decide it from the deck's log first; one change a build.) */
+		/* R24K11 (deck K10n, LINK: browse INFO draws fine, INFO off -> browse stuck): a static INFO (0x06) only
+		 * gives base == 0 passes, and each cleared the hold. Back on the browse sid with the LINK list rebuilding
+		 * (slots empty), screen_mode() answered M_NONE: handed to stock with nothing to redraw (we had skipped
+		 * its draws) = stuck. The player never had it: 0x02 is always ours. Only a pass on a screen we do NOT
+		 * own ends the hold now. */
+		if (!owned())
+			trans_from = M_NONE;
 		return 0;
 	}
 #ifdef V2_DBG_NOPAINT

@@ -11,15 +11,8 @@ Cueline is a custom firmware UI for the Pioneer CDJ-2000NXS2, inspired by the CD
 screens and waveforms, KEY SHIFT, KEY SYNC, Link Cue previews and more to the NXS2. You build it yourself from
 the official 1.87 update, in a few minutes, and you can go back to stock at any time.
 
-> [!NOTE]
-> **Cueline 2.4 is the current stable release.** A small maintenance release on top of 2.3.1: a fast second tap on
-> a touch control no longer reaches the original firmware's touch map, and the phase meter and the preview decoder
-> are hardened. Run on two real CDJ-2000NXS2 decks on Pro DJ Link with unattended test scripts. **If you run 2.3.1
-> or older, update to 2.4** (it installs straight over them). As with any firmware, keep the official 1.87 update to [go back to stock](#going-back-to-stock) and
-> test at home before a gig.
-
-**This version: Cueline 2.4.** Build `Cueline-2.4 40366745` (RELEASE), device version MAIN 2.32 / GUI 2.26;
-developer build `R24R3n` (DEV). Cueline uses the deck's own version numbers (2.4 → MAIN 2.32).
+**This version: Cueline 2.5.** Build `Cueline-2.5 f7db6611` (RELEASE), device version MAIN 2.66 / GUI 2.60;
+developer build `R25R2n` (DEV). Cueline uses the deck's own version numbers (2.5 → MAIN 2.66).
 It may contain bugs: screens that draw wrong, features that misbehave, in rare cases a deck that needs a restart.
 Please [report bugs](#reporting-bugs-and-contributing). Cueline is unofficial and **not affiliated with or endorsed
 by Pioneer DJ or AlphaTheta**.
@@ -40,6 +33,14 @@ by Pioneer DJ or AlphaTheta**.
 - 🛟 **Safe to try** — built from the official 1.87 on your own computer, reproducible byte for byte, and the official
   update brings you back to stock.
 
+### New in 2.5
+- **INFO over browse:** no white panel left behind when you leave a Cueline screen.
+- **Waveforms:** 3BAND / RGB / BLUE keep their look after a mode change and a new load; less blink at zooms 3–4.
+- **LINK preview:** short USB/NFS reads no longer drop the preview lookup.
+- **Versioning:** MAIN 2.66 / GUI 2.60; UTILITY → INFO → BUILD shows `Cueline-2.5 f7db6611`. 2.5 installs
+  straight over 2.4, 2.3.1, 2.3, 2.2, 2.1.1 and 2.1, no factory reset needed.
+- Details: [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES_v2.5.0.md](RELEASE_NOTES_v2.5.0.md).
+
 ### New in 2.4
 A small maintenance release: no new features.
 - **Fast second tap on a touch control (fixed):** it was handed to the original firmware; over open BEAT LOOP /
@@ -50,7 +51,7 @@ A small maintenance release: no new features.
 - **Small display fixes:** PREVIEW playhead at the end of a track, five-digit numbers, the spinner under EMPTY.
 - **Versioning:** MAIN 2.32 / GUI 2.26; UTILITY → INFO → BUILD shows `Cueline-2.4 40366745`. 2.4 installs
   straight over 2.3.1, 2.3, 2.2, 2.1.1 and 2.1, no factory reset needed.
-- Details: [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES_v2.4.0.md](RELEASE_NOTES_v2.4.0.md).
+- Details: [CHANGELOG.md](CHANGELOG.md).
 
 ### New in 2.3.1
 - **Treble lost after using KEY SHIFT (fixed; 2.3 has this bug):** after a shift, going back to 0 left a gentle
@@ -160,7 +161,7 @@ You need: the deck, a computer, and a small USB stick (FAT32).
    then **UTILITY → DUPLICATION → DEFAULT** ([why](#install)). Coming from the official firmware or from Cueline
    2.1 / 2.1.1 you can skip this.
 5. **Install** it like an official update ([details](#install)). Never switch the deck off during the update.
-6. **Check** UTILITY → INFO → BUILD: it shows `Cueline-2.4 40366745`.
+6. **Check** UTILITY → INFO → BUILD: it shows `Cueline-2.5 f7db6611`.
 
 To go back to the official firmware, see [Going back to stock](#going-back-to-stock).
 
@@ -176,7 +177,7 @@ To go back to the official firmware, see [Going back to stock](#going-back-to-st
 ### Install
 1. If you use MY SETTINGS, save them with rekordbox first, and write down your deck settings: the factory reset in
    the next step erases them (it is only needed in the case described there).
-2. **Coming from the official firmware (1.87) or from Cueline 2.3.1 / 2.3 / 2.2 / 2.1 / 2.1.1? Skip this step** — 2.4's version is
+2. **Coming from the official firmware (1.87) or from Cueline 2.4 / 2.3.1 / 2.3 / 2.2 / 2.1 / 2.1.1? Skip this step** — 2.5's version is
    newer, so the deck installs it and your deck settings are kept.
    **If the deck runs a build with the same or a higher version number** (a DEV or test build, another custom
    firmware), the factory reset is **required**: the deck only installs an update whose version is newer than the
@@ -186,7 +187,7 @@ To go back to the official firmware, see [Going back to stock](#going-back-to-st
 3. Put only the new `C2KNXS2.UPD` in the root of a small FAT32 USB stick.
 4. With the deck off, insert the stick and start the update exactly as Pioneer DJ's CDJ-2000NXS2 update guide
    describes. Wait until it shows 100 % / complete, then switch the deck off and on.
-5. UTILITY → INFO → BUILD shows `Cueline-2.4 40366745`. If the deck still shows the old build, the update was skipped:
+5. UTILITY → INFO → BUILD shows `Cueline-2.5 f7db6611`. If the deck still shows the old build, the update was skipped:
    repeat step 2 and install again.
 6. Test it at home (load, play, browse, your LINK setup) before using it at a gig.
 
@@ -332,7 +333,7 @@ recorder (`BLACKBOX.BIN` on the stick), a test log over USB or the network, a ne
 switches, performance counters and automated tests. **Not for gigs**, and use it only on your own network: a
 computer on the same LINK network can query and operate a DEV deck.
 - Build it from source: `PROFILE=dev ./build.sh /path/to/C2KNXS2.UPD` (expected sha256 for this version:
-  `9980fb52e7a01c166ae2f568d8d6af7b15051df993c5861893e47f1f0d3cf6a0`). Cueline Builder makes RELEASE builds only.
+  `4f5c393426a8b12df546c9d627cd3c53fd36f220d5c1c9f728b72656a251a680`). Cueline Builder makes RELEASE builds only.
 - Install it like RELEASE. DEV and RELEASE carry the same version number, so switching between them needs
   UTILITY → DUPLICATION → DEFAULT first (LAN cable disconnected).
 - Everything else, including how to capture logs for a bug report and a privacy note:
@@ -351,9 +352,19 @@ Builds every component yourself; the result is byte-identical to what Cueline Bu
    ./build.sh /path/to/C2KNXS2.UPD
    ```
 4. The result is `out-release/C2KNXS2.UPD`. The script prints `verify ... all checks passed` and `bootcheck PASS`,
-   and compares the result with the reference sha256 `85727034d6c8e73578b966bf5473823242fb1821959e886b0c5690565688d40c`.
+   and compares the result with the reference sha256 `e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01`.
    Exit code 0 = identical, 2 = built but different (other tool versions; still checked), 1 = error.
    **Never install a build whose verify or boot check failed.**
+
+The published builds use Cueline Sans. The CDJ-3000 UI font is not in this repository and we do not provide it:
+it cannot be redistributed. If you own a CDJ-3000 and you have that font file yourself, you can build with it:
+
+```
+./build.sh /path/to/C2KNXS2.UPD --font-ttf /path/to/your-font.ttf
+```
+
+The output sha256 will differ from the reference. Do not commit or share that font file. Cueline Builder and the
+[Web Builder](https://feers77.github.io/cueline/webbuilder/) always use Cueline Sans.
 
 ## Using an AI assistant
 An AI coding assistant running on your computer can do the build for you. Give it this prompt:
@@ -383,15 +394,15 @@ The emulator we use for development is not part of this repository.
 | File | sha256 |
 |---|---|
 | Official `C2KNXS2.UPD` 1.87 (your input) | `f211191a573b7a5c0e694936871f76011a58d5861dd061301cdb0d8b83a8b3e5` |
-| `CuelineBuilder.exe` (Release asset) | `453bd0bdd82fabb14c78af3748424165c931213003f442422d164793848d825d` |
-| `CuelineBuilder-macOS.zip` (Release asset) | `7a59dc96a80a5357a50b53e315458a67911bfa8bee7f0f5c419e81af78d6e582` |
-| `builder/cueline.delta` (our patch data) | `c9c1b73a65405ade4f70a8b61cb1ad0729f7c04ad90c836f703476e2154c0f4c` |
-| Your built `C2KNXS2.UPD` (Builder or `build.sh`) | `85727034d6c8e73578b966bf5473823242fb1821959e886b0c5690565688d40c` |
+| `CuelineBuilder.exe` (Release asset) | `a457c3c3d5a3931a1d4e67576dd0860ee9c32f0e6c895dd024a4c37ccb85e89e` |
+| `CuelineBuilder-macOS.zip` (Release asset) | `pending` |
+| `builder/cueline.delta` (our patch data) | `a709d202a27ab9225bc8fb0ad14a6d1476b6ef79ca97cf21989a3dfd14d69e94` |
+| Your built `C2KNXS2.UPD` (Builder or `build.sh`) | `e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01` |
 
 - Windows may warn about an unsigned program (SmartScreen or antivirus). If you prefer not to run it, use the
   Python script or build from source: all three give the same result.
 - Extra check: build from source, then run
-  `python3 builder/mkdelta.py /path/to/C2KNXS2.UPD out-release/C2KNXS2.UPD my.delta --release R24R3r --build-id "Cueline-2.4 20261125-0143 40366745"`
+  `python3 builder/mkdelta.py /path/to/C2KNXS2.UPD out-release/C2KNXS2.UPD my.delta --release R25R2r --build-id "Cueline-2.5 20261219-1636 f7db6611"`
   and compare `my.delta` with `builder/cueline.delta`. To rebuild the exe yourself, see `builder/build_exe.bat`.
 
 ## License and trademarks

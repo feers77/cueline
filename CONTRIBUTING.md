@@ -48,8 +48,8 @@ sudo apt install gcc-sh4-linux-gnu binutils-sh4-linux-gnu python3-pil python3-nu
 ## 3. Build
 
 ```
-./build.sh C2KNXS2.UPD                     # RELEASE  -> out-release/C2KNXS2.UPD  (= R24R3r)
-PROFILE=dev ./build.sh C2KNXS2.UPD         # DEV      -> out-dev/C2KNXS2.UPD      (= R24R3n)
+./build.sh C2KNXS2.UPD                     # RELEASE  -> out-release/C2KNXS2.UPD  (= R25R2r)
+PROFILE=dev ./build.sh C2KNXS2.UPD         # DEV      -> out-dev/C2KNXS2.UPD      (= R25R2n)
 ```
 
 - Both profiles build from the same sources. DEV also copies `dev/mods/` into the build's work copy and adds
@@ -59,6 +59,12 @@ PROFILE=dev ./build.sh C2KNXS2.UPD         # DEV      -> out-dev/C2KNXS2.UPD    
 - Exit code: 0 = byte-identical to the reference; 2 = built and checked, but the sha256 differs (other tool
   versions or edited sources); 1 = error. **Never install a build whose verify or boot check failed.**
 - Edited sources give a local build ID (`<TAG>m <date> <source hash>`), shown in UTILITY > INFO > BUILD.
+- **UI font.** Published builds use Cueline Sans (SIL OFL, in the tree). The CDJ-3000 UI font is not in this
+  repository and we do not provide it: it cannot be redistributed. If you own a CDJ-3000 and you have that
+  font file yourself, you can build with it:
+  `./build.sh C2KNXS2.UPD --font-ttf /path/to/your-font.ttf`
+  The output sha256 will differ from the reference. Do not commit or share that font file. Cueline Builder
+  and the Web Builder always use Cueline Sans.
 
 ## 4. The gates
 

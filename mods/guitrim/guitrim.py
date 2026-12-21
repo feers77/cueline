@@ -51,6 +51,7 @@ import lzss_decode         # noqa: E402
 WHAT = {
     'guitrim': 'GUI room: the font archive re-encoded with the optimal LZSS parse (same bytes), ~62 KB',
     'guitrim_cjk': 'GUI room: + the Chinese/Korean glyph banks blanked (implies guitrim), ~3.2 MB',
+    'guitrim_zh': 'GUI room: + the Chinese glyph banks blanked, Korean kept for -DV2_CJK (implies guitrim), ~3.0 MB',
     'guitrim_jis': 'GUI room: + the Japanese kanji rows blanked; symbols/kana kept (implies guitrim), ~0.7 MB',
     'guitrim_art': 'GUI room: + 524 never-read art records blanked (implies guitrim; riskiest), ~0.7 MB',
 }
@@ -136,7 +137,7 @@ def tiers(names):
 
 def font_banks(names):
     t = tiers(names)
-    return (CJK if 'guitrim_cjk' in t else ()) + (('jiskanji',) if 'guitrim_jis' in t else ())
+    return (CJK if 'guitrim_cjk' in t else CJK[1:] if 'guitrim_zh' in t else ()) + (('jiskanji',) if 'guitrim_jis' in t else ())
 
 
 def apply(data, names=('guitrim',)):

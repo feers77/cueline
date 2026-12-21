@@ -26,7 +26,15 @@ $CC $CFLAGS -c entry.S -o entry.o
 $CC $CFLAGS -c v2.c -o v2.o
 $CC $CFLAGS -c font.c -o font.o
 $CC $CFLAGS -c ../v2ui_assets/v2ui_atlas.c -o atlas.o
-sh4-linux-gnu-ld -EB --defsym V2_BASE=$V2_BASE --defsym V2_RO=$V2_RO -T v2.ld --gc-sections -e v2_entry -o v2ui.elf entry.o v2.o font.o atlas.o
+# R24P2 -DV2_CJK: the Unicode -> stock glyph table (Japanese, Korean, Cyrillic, Greek, Latin-2, Turkish).
+# CDJ_CJK_ARGS=--no-ko for a build whose guitrim tier blanks the Korean bank (guitrim_cjk)
+CJKO=""
+case " $V2_CFLAGS " in *" -DV2_CJK "*)
+  python3 cjkgen.py cjk.c $CDJ_CJK_ARGS
+  $CC $CFLAGS -c cjk.c -o cjk.o
+  CJKO=cjk.o;;
+esac
+sh4-linux-gnu-ld -EB --defsym V2_BASE=$V2_BASE --defsym V2_RO=$V2_RO -T v2.ld --gc-sections -e v2_entry -o v2ui.elf entry.o v2.o font.o atlas.o $CJKO
 sh4-linux-gnu-nm -u v2ui.elf | grep . && { echo "undefined symbols"; exit 1; } || true
 sh4-linux-gnu-objcopy -O binary -j .v2 v2ui.elf v2ui.bin
 sh4-linux-gnu-objcopy -O binary -j .v2ro v2ui.elf v2ui_ro.bin

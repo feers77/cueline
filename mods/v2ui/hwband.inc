@@ -183,6 +183,7 @@ static void hb_wave(s32 a, u16 *dst, u16 *t)
 /* the layers of column a over out (wave_band's order: loop wash on the background, beat ticks, marks), from
  * grid index gi; returns the grid index after column a. Applied after the half-phase blend, at the whole
  * column, as the software SUBPX band draws them over its phase ring (ticks / marks stay 1-px crisp). */
+static s32 hb_lastbar = -0x7FFFFFFF;	/* L4 blink opt 1: far-zoom bar tick is 2 px (a, a + 1) */
 static u32 hb_over(s32 a, u16 *out, u32 gi)
 {
 	u16 bg = wc_bg, wash = in_wave ? 0xFF18 : 0x4208;
@@ -233,7 +234,15 @@ static void hb_cols(int r, s32 a0, s32 a1)
 				continue;
 			if (u16be(g) != 1 && BARS_ONLY_SH(hc.sh))	/* BANDFLICK: bar heads only when zoomed out (the 3000) */
 				continue;
-			tc = dm(u16be(g) == 1 ? C_RED : 0xA534);
+			/* L4 blink opt 1 (rx3 fw_wave.h:811-822): far-zoom bars at ~0.69 and 2 px wide */
+			tc = dm(u16be(g) == 1 ? (BARS_ONLY_SH(hc.sh) ? mix(C_RED, 0, 5) : C_RED) : C_BEAT(hc.sh));
+			for (y = 0; y < 10; y++)
+				out[ty0 + y] = out[ty1 + y] = tc;
+			if (u16be(g) == 1 && BAR2_SH(hc.sh))	/* R24L10: 2 px from sh 1 (rx3: always 2 px) */
+				hb_lastbar = a;
+		}
+		if (hb_lastbar == a - 1 && BAR2_SH(hc.sh)) {	/* second px of the previous column's bar */
+			u16 tc = dm(BARS_ONLY_SH(hc.sh) ? mix(C_RED, 0, 5) : C_RED);
 			for (y = 0; y < 10; y++)
 				out[ty0 + y] = out[ty1 + y] = tc;
 		}

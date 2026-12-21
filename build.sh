@@ -2,13 +2,17 @@
 # SPDX-License-Identifier: Apache-2.0
 # build.sh -- one-command build of the CDJ-2000NXS2 "CDJ-3000 UI" firmware update, both profiles.
 #
-#   ./build.sh /path/to/official/C2KNXS2.UPD [options]               -> the RELEASE build (= R24R3r)
+#   ./build.sh /path/to/official/C2KNXS2.UPD [options]               -> the RELEASE build (= R25R2r)
 #   PROFILE=dev ./build.sh /path/to/official/C2KNXS2.UPD [options]   -> the DEV build for contributors (dev/README.md)
 #
 # Input : YOUR OWN copy of the official CDJ-2000NXS2 update 1.87 (MAIN 1.87 / GUI 1.81), unchanged (sha256 checked).
 # Output: <out>/C2KNXS2.UPD (+ verify.txt, bootcheck.txt, build.log); sha256 printed and compared with the reference.
 #
 #   --font-ttf PATH         the UI font. Default: mods/v2ui/fonts/CuelineSans/ (Cueline Sans).
+#                           Published builds use Cueline Sans: the CDJ-3000 UI font cannot be redistributed, so
+#                           this repository does not include it. If you own a CDJ-3000 and you have that font
+#                           file yourself, pass it here. The output sha256 will differ. Do not commit or share
+#                           that file. Cueline Builder and the Web Builder always use Cueline Sans.
 #   --fallback-ttf PATH     the font for the glyphs the UI font lacks. Default: fonts/RobotoCondensed.ttf.
 #   --no-keyshift           build without KEY SHIFT / KEY SYNC (no reference sha for this variant).
 #   --out DIR               output directory (default ./out-<profile>).
@@ -26,11 +30,11 @@ ROBOTO_SHA=a9603db0f52e244064de480253ab7f48e6c21c22e24528207cab06d39abc7bb7
 REF_TOOLS="sh4-linux-gnu-gcc 13.3.0 / binutils 2.42 (Ubuntu 24.04), Python 3.12, Pillow 12.1.1, numpy, fontTools 4.61.1"
 
 # ---- the two reference builds (same sources, same toolchain) ---------------------------------------------------
-# release = R24R3r  (labels MAIN 2.32 / GUI 2.26 = bump 45)
-REL_TAG=R24R3r;  REL_BUMP=45; REL_ID="Cueline-2.4 20261125-0143 40366745"
-REL_SHA=85727034d6c8e73578b966bf5473823242fb1821959e886b0c5690565688d40c
-DEV_TAG=R24R3n; DEV_BUMP=45; DEV_ID="R24R3n 20261125-0146 40366745"
-DEV_SHA=9980fb52e7a01c166ae2f568d8d6af7b15051df993c5861893e47f1f0d3cf6a0
+# release = R25R2r  (labels MAIN 2.66 / GUI 2.60 = bump 79)
+REL_TAG=R25R2r;  REL_BUMP=79; REL_ID="Cueline-2.5 20261219-1636 f7db6611"
+REL_SHA=e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01
+DEV_TAG=R25R2n; DEV_BUMP=79; DEV_ID="R25R2n 20261219-1639 f7db6611"
+DEV_SHA=4f5c393426a8b12df546c9d627cd3c53fd36f220d5c1c9f728b72656a251a680
 
 # the recipe (both profiles share every feature; dev adds the tooling: see the README / DEV_TOOLS.md)
 FEAT_MODS="touchaudio touchaudioip touchaudiotouch tadec modsmenu wav32 rowwave three_band ui3000x bootname
@@ -38,7 +42,7 @@ FEAT_MODS="touchaudio touchaudioip touchaudiotouch tadec modsmenu wav32 rowwave 
 # the mods after keyshift, in the reference builds' order (bbox = BLACK BOX: dev tooling)
 REL_EXTRA="reclaim guitrim_cjk w8send w8cap w8recv ks3k ownks jogcue link0brx link0btx"
 DEV_EXTRA="reclaim guitrim_cjk w8send w8cap w8recv ks3k bbox ownks jogcue link0brx link0btx"
-V2_FEAT="-DV2_DMACPY -DV2_VSPACE -DV2_BDIRECT -DV2_AUTO60 -DV2_HWBAND -DV2_MSUB -DV2_G3PURGE -DV2_GR1METER -DV2_SC0BYP -DV2_LANG7"   # + KS_V2; LANG7 = the 7 Latin-1 UI languages; GR1METER + SC0BYP = LINK WAVEFORM meter on its own GR1 hardware layer
+V2_FEAT="-DV2_DMACPY -DV2_VSPACE -DV2_BDIRECT -DV2_AUTO60 -DV2_HWBAND -DV2_MSUB -DV2_G3PURGE -DV2_GR1METER -DV2_SC0BYP -DV2_LANG7 -DV2_L10BLINK"   # + KS_V2; LANG7 = the 7 Latin-1 UI languages; GR1METER + SC0BYP = LINK WAVEFORM meter on its own GR1 hardware layer; L10BLINK = zoom 3-4 blink
 P56=proven
 # KEY SHIFT / KEY SYNC engine of this package: our own engine
 KS_ENGINE=own

@@ -2771,13 +2771,14 @@ tp_resolve:
 	mov	#0,r6
 	fw	D_FSEEK
 	mov	r11,r4			! the header (page 0)
-	mov	#1,r5
-	mov.w	tr_4096b,r6
-	mov.l	@(TP_FH,r9),r7
-	fw	D_FREAD
-	mov.w	tr_4096b,r1		! a short read (NFS): again next pass
-	cmp/eq	r1,r0			! (fread clobbers r4-r7: r6 is gone)
-	bf	tr_short
+	mov.w	tr_4096b,r6		! K4: short NFS reads are completed in this pass
+	mova	tr_wnr,r0		! (wn_read loops fread; r0 = 1 all read)
+	mov.l	@r0,r1			! K5: PC-relative (the blob is not relocated)
+	add	r0,r1
+	jsr	@r1
+	nop
+	tst	r0,r0
+	bt	tr_short
 	mov.l	@(4,r11),r12		! page size
 	mov.w	tr_4096b,r0
 	cmp/hi	r0,r12
@@ -2851,6 +2852,7 @@ tr_page:
 	nop
 tr_4096b:	.word 4096		! (the pool below is out of mov.w range)
 	.p2align 2
+tr_wnr:	.long	wn_read - tr_wnr
 tr_budget:
 	mov.l	@(TP_P,r9),r0		! fseek(page * PS); read it
 	mov.l	@(TP_PS,r9),r1
@@ -2860,14 +2862,25 @@ tr_budget:
 	mov	#0,r6
 	fw	D_FSEEK
 	mov	r11,r4
-	mov	#1,r5
-	mov.l	@(TP_PS,r9),r6
-	mov.l	@(TP_FH,r9),r7
-	fw	D_FREAD
-	mov.l	@(TP_PS,r9),r1		! a short read (NFS): again next pass
-	cmp/eq	r1,r0			! (fread clobbers r4-r7: r6 is gone)
-	bf	tr_short
-	mov	r11,r1
+	mov.l	@(TP_PS,r9),r6		! K4: the page in as many freads as it takes
+	mova	tr_wnr2,r0		! (tr_wnr is behind: mova reaches forward only)
+	mov.l	@r0,r1			! K5: PC-relative (the blob is not relocated)
+	bra	92f
+	add	r0,r1
+	.p2align 2
+tr_wnr2: .long	wn_read - tr_wnr2
+92:	jsr	@r1
+	nop
+	tst	r0,r0
+	bf	5f
+	mov.l	tr_medl,r1		! K5 (c): a page cut short mid-walk: keep the
+	mov.l	@(TP_P,r9),r0		! walk's place (resumed at tr_fresh next pass)
+	mov.l	r0,@(28,r1)		! instead of a walk from page 0
+	mov.l	@(TP_N,r9),r0
+	mov.l	r0,@(32,r1)
+	bra	tr_short
+	mov.l	r10,@(36,r1)
+5:	mov	r11,r1
 	add	#0x1b,r1
 	mov.b	@r1,r0			! page flags
 	tst	#0x40,r0
@@ -3853,6 +3866,11 @@ rv_keys:
 	bra	rv_out
 	nop
 rv_rows:
+	mova	rv_bc,r0		! R24L4: browse INFO's big artwork (cursor row)
+	mov.l	@r0,r1
+	add	r0,r1
+	jsr	@r1			! rw_bigcur (keeps r8-r14)
+	nop
 	bsr	browse_key		! hits: cells kept for the medium the list
 	nop				! shows (none while its key settles)
 	tst	r4,r4
@@ -4179,6 +4197,7 @@ rv_quiet:	.long TADEC+0x1C	! q_quiet
 rv_kb:		.long keys_build - rv_kb
 rv_ab:		.long rw_art - rv_ab
 rv_mp:		.long rw_mput - rv_mp
+rv_bc:		.long rw_bigcur - rv_bc
 rv_tab:		.long RAMB+0x10000	! the UI hook's table (mods/rowwave)
 rv_magic:	.long 0x52575633	! "RWV3"
 rk_w8:		.long RAMB+0x1E000	! mods/w8fetch's state (w8.inc W8S)
@@ -4357,6 +4376,7 @@ rw_ui:		.long 0x0B54336C	! V3rc8w: the MAIN UI state, +0 screen class
 rw_medp:	.long MED
 rw_el:		.long 0x0B568C9C + 0x78	! the heartbeat block's elapsed word (GUI DECK +0x78)
 rw_ab:		.long rw_art - rw_ab
+
 
 ! ---------------------------------------------------------------------------
 ! The row cache (rowwave): the finished cell (0x1180 B) and right-hand text
@@ -4544,7 +4564,35 @@ rw_mode:
 	mov.l	r2,@(r0,r12)
 	tst	r1,r1			! (first pass after boot: just taken)
 	bt	9f
-	bsr	rc_flush
+	! R24L5b (A): the loaded track's detail waveform is asked again, so wave3detail
+	! picks RGB (PWV5 kept) or 3-band words for the new look without a reload. Stock's
+	! own way (0x084A5B08): set_flg(detail task flag *0x0A35DEF0, 0x1000) -> the task's
+	! case 0x0849E9C6 repeats request + publish from its saved context 0x0B531E74.
+	! Only with a detail record out (0x0B531EB8: a track with colour detail is loaded).
+	! R24L7: not when either side is "no heartbeat" (0x7F + 1): a heartbeat that drops
+	! out for a moment is no mode change, the rows are still flushed below as before.
+	! R24L8: (A) OFF. In the emulator (out/wavemode_R24L7r) the set_flg did not rebuild the
+	! record (words stayed 3-band in RGB) and play was found stopped after the third change:
+	! not for a deck until understood. M1 applies from the next track load.
+	bra	3f
+	nop
+	mov	#0x7F,r0
+	add	#1,r0
+	cmp/eq	r0,r1
+	bt	3f
+	cmp/eq	r0,r2
+	bt	3f
+	mov.l	rw_drec,r1
+	mov.l	@r1,r1
+	tst	r1,r1
+	bt	3f
+	mov.l	rw_dflg,r1
+	mov.l	@r1,r4
+	mov	#0x10,r5
+	mov.l	rw_sflg,r1
+	jsr	@r1			! set_flg: r8-r14 kept
+	shll8	r5
+3:	bsr	rc_flush
 	nop
 	mov	#8,r2
 	mov	r12,r1
@@ -4562,6 +4610,9 @@ rw_mode:
 rw_mo:		.word	0x88			! table +0x88: the WAVEFORM COLOR the rows were drawn for + 1
 	.p2align 2
 rw_hb:		.long	0x0B568C9C + 0x54
+rw_drec:	.long	0x0B531EB8		! the detail record out (wave3detail's p_record)
+rw_dflg:	.long	0x0A35DEF0		! the detail task's event flag id
+rw_sflg:	.long	0x08516448		! set_flg(id, pattern)
 
 	.p2align 2
 rc_mask:	.word RC_N - 1
@@ -7300,6 +7351,41 @@ rq_get:
 	rts
 	nop
 
+! rq_getl (L3, rv_cue only -- Touch Cue / keyshift / modsmenu keep rq_get): rq_get, but when our own record has
+! no track (rbid 0: the deck alone, no LINK -> no own status record at all) and MAIN's loaded-track struct says
+! a LOCAL load (+0x0F source player 0) with an rbid (+0x10), the track comes from that struct: r4 = OWN_PNO |
+! slot (+0x0E) << 8 | type (+0x0D) << 16, r5 = rbid -- the same shape the table holds for a local load with
+! LINK up (mapped in the emulator, work/r23/DEBUG24.md LINKMAP). A load over LINK (+0x0F != 0) never takes it.
+! Clobbers r0, r1.
+rq_getl:
+	own_loaded
+	tst	r5,r5
+	bf	rl_x			! the record answers: as before
+	mov.l	rl_st,r1
+	mov.b	@(0x0F,r1),r0
+	tst	r0,r0
+	bf	rl_x			! loaded over LINK: not ours to fill
+	mov.l	@(0x10,r1),r5
+	tst	r5,r5
+	bt	rl_x			! nothing loaded
+	mov.b	@(0x0D,r1),r0
+	extu.b	r0,r0
+	shll16	r0
+	mov	r0,r4			! type << 16
+	mov.b	@(0x0E,r1),r0
+	extu.b	r0,r0
+	shll8	r0
+	or	r0,r4			! slot << 8
+	mov.l	rl_pno,r1
+	mov.l	@r1,r0
+	extu.b	r0,r0
+	or	r0,r4			! our player number (canon_key: own medium, player 0)
+rl_x:	rts
+	nop
+	.p2align 2
+rl_st:		.long 0x0907EB50	! MAIN's loaded-track struct (copy at +0x4000, same content)
+rl_pno:		.long OWN_PNO
+
 ! rv_cue (V4b1, from row_waves' tail, r9 = TP state): the deck's own loaded track changed (status +0x28 /
 ! +0x2C, as lc_onload): an empty cue block for the new rbid is published at once (the display drops the old
 ! cues), then its PCO2 tags are fetched -- the track's export.pdb row (tp_resolve, TP_RW = -2: tr_found ->
@@ -7314,7 +7400,7 @@ rv_cue:
 	tst	r1,r1
 	bf	rc_x
 	mov.l	rq_ctl,r3
-	bsr	rq_get
+	bsr	rq_getl
 	nop
 	mov.l	@(CC_KEY,r3),r0
 	cmp/eq	r4,r0
@@ -7351,7 +7437,7 @@ rc_new:	mov.l	r4,@(CC_KEY,r3)
 	mov.l	r0,@(AR_STATE,r1)
 	bsr	ar_pub
 	mov	#0,r10
-rc_go:	bsr	rq_get
+rc_go:	bsr	rq_getl
 	nop
 	tst	r5,r5
 	bt	rc_done
@@ -7385,7 +7471,7 @@ rc_go:	bsr	rq_get
 	mov	#20,r1
 	cmp/hi	r1,r0
 	bt	rc_done
-	bsr	rq_get
+	bsr	rq_getl
 	nop
 	mov	#TP_RW,r0
 	mov	#-2,r1
@@ -8018,3 +8104,299 @@ d_due:	.long	0			! D_DUE
 	.long	0			! D_CLAIM
 	.long	0			! D_EDGE
 	.long	0			! D_PWAS
+
+	.p2align 2
+! ---------------------------------------------------------------------------
+! R24L4 rw_bigcur (from row_waves' rv_rows; r8 = data, r9 = TP state; keeps
+! r8-r14): browse INFO's big artwork. rowwave points every row's big (S+0x24,
+! ArtReq entry +16) at one shared black buffer and keeps MAIN from asking for
+! the row JPEGs, so INFO over browse drew a black box. In INFO (UI class 4)
+! the cursor row n = 0x084F9290() + 1 (a pure read of the focus table) gets
+! its own big: the row's track (want[n]) is looked up as a browse row
+! (tp_resolve, TP_RW: the INFO / loaded track state left alone), rw_art
+! decodes its a<id>.jpg (JPU first: its 109 x 117 big is copied as it is;
+! else tadec_jpeg_big, TADEC+0x20, on the same file) into tadec's buffer
+! (TADEC+0x24, 0x6660 B), and only row n points at it. Out of INFO, or on
+! another row, the row goes back to the black buffer. State: table +0x80 the
+! row (0 none), +0x84 its track id.
+rw_bigcur:
+	sts.l	pr,@-r15
+	mov.l	r10,@-r15
+	mov.l	r11,@-r15
+	mov.l	r12,@-r15
+	mov.l	r13,@-r15
+	mov.l	r14,@-r15
+	mov.l	bc_tab,r13
+	mov	r13,r14
+	add	#0x7f,r14
+	add	#1,r14			! r14 = state (+0x80)
+	mov.l	bc_ui,r1		! L4b: INFO over browse keeps class 2 (emu), so the
+	mov.l	@r1,r0			! cursor row's big is prepared in browse (2/3) too:
+	cmp/eq	#2,r0			! only INFO shows it, and it is ready when INFO opens
+	bt	1f
+	cmp/eq	#3,r0
+	bt	1f
+	cmp/eq	#4,r0
+	bt	1f
+	bsr	bc_drop			! not browse / INFO: the row back to black
+	nop
+	bra	bc_ret
+	nop
+1:	mov.l	@(12,r1),r0		! L4c: list side (0x0B543378); our rows are side 0
+	tst	r0,r0
+	bt	6f
+	bsr	bc_drop
+	nop
+	bra	bc_ret
+	nop
+6:	mov.l	bc_cur,r1		! n = cursor + 1 (1-8): MAIN's visible cursor row,
+	mov.l	@r1,r0			! *(0x0B5433B8 + 4 * side) (emu RAM diff + 0x084CFE28;
+	add	#1,r0			! 0x084F9290 stayed 0 on the TRACK list)
+	mov	r0,r11			! r11 = n
+	tst	r11,r11
+	bt	bc_ret
+	mov	#8,r1
+	cmp/hi	r1,r11
+	bt	bc_ret
+	mov.l	@r14,r0			! on another row before: that one to black
+	tst	r0,r0
+	bt	2f
+	cmp/eq	r11,r0
+	bt	2f
+	bsr	bc_drop
+	nop
+2:	mov	r11,r0			! r10 = want[n]
+	shll2	r0
+	add	#0x10,r0
+	mov.l	@(r0,r13),r10
+	tst	r10,r10
+	bt	bc_ret
+	mov.l	@r14,r0			! done already?
+	cmp/eq	r11,r0
+	bf	3f
+	mov.l	@(4,r14),r0
+	cmp/eq	r10,r0
+	bf	3f
+	bsr	bc_chk			! done: rowwave may have put black back (new track
+	nop				! on the row, state -1): point it at ours again
+	bra	bc_ret
+	nop
+3:	mov.l	r11,@r14		! taken now (also when it fails: tried once)
+	mov.l	r10,@(4,r14)
+	mov	#0,r0
+	mov.l	r0,@(12,r14)		! +0x8C: published (0 until bc_pub); +0x88 is rw_mode's (L5b)
+	mova	bc_bk,r0		! the list's medium, as rv_rows
+	mov.l	@r0,r1
+	add	r0,r1
+	jsr	@r1			! browse_key
+	nop
+	tst	r4,r4
+	bt	bc_none
+	mova	bc_ck,r0
+	mov.l	@r0,r1
+	add	r0,r1
+	jsr	@r1			! canon_key
+	nop
+	mova	bc_sm,r0
+	mov.l	@r0,r1
+	add	r0,r1
+	jsr	@r1			! set_medium
+	nop
+	tst	r0,r0
+	bt	bc_none
+	mov	#TP_RWN,r0		! a browse row's lookup (row 9: none of the cells)
+	mov	#9,r1
+	mov.l	r1,@(r0,r9)
+	mov	#TP_RW,r0
+	mov	#1,r1
+	mov.l	r1,@(r0,r9)
+	mov	#TP_RWOK,r0
+	mov	#0,r1
+	mov.l	r1,@(r0,r9)
+	mov	#TP_RWC,r0
+	mov.l	r1,@(r0,r9)
+	mov.l	bc_tab,r1		! the id from the state (the calls above may use r10-r14)
+	mov.w	bc_84,r0
+	mov.l	@(r0,r1),r4
+	mova	bc_tr,r0
+	mov.l	@r0,r1
+	add	r0,r1
+	jsr	@r1			! tp_resolve (art id -> RAMB+0x10090)
+	nop
+	mov.l	bc_tab,r13		! tp_resolve uses r10-r14: reload
+	mov	r13,r14
+	add	#0x7f,r14
+	add	#1,r14
+	mov.l	@r14,r11		! r11 = n (stored above)
+	mov	#TP_RW,r0
+	mov	#0,r1
+	mov.l	r1,@(r0,r9)
+	mov.l	bc_jok,r1
+	mov	#0,r0
+	mov.l	r0,@r1
+	mova	bc_ra,r0
+	mov.l	@r0,r1
+	add	r0,r1
+	jsr	@r1			! rw_art
+	nop
+	mov	#TP_JBUF,r0
+	mov.l	@(r0,r9),r12		! r12 = the file / JPU buffer
+	tst	r12,r12
+	bt	bc_none
+	mov.l	bc_bbuf,r1		! r11 kept; r10 = tadec's big buffer
+	jsr	@r1
+	nop
+	mov	r0,r10
+	tst	r10,r10
+	bt	bc_none
+	mov.l	bc_jok,r1
+	mov.l	@r1,r0
+	tst	r0,r0
+	bt	4f
+	mov.w	bc_so,r0		! JPU: big = ((buf + 0x4000 + 15) & ~15) + 0x1180
+	mov	r12,r1
+	add	r0,r1
+	add	#15,r1
+	mov	#-16,r0
+	and	r0,r1
+	mov.w	bc_bo,r0
+	add	r0,r1
+	mov	r10,r2
+	mov.w	bc_n,r3
+5:	mov.l	@r1+,r0
+	mov.l	r0,@r2
+	dt	r3
+	bf/s	5b
+	add	#4,r2
+	bra	bc_pub
+	nop
+4:	mov.l	bc_rok,r1		! no JPU big: the software decode, if the file is there
+	mov.l	@r1,r0
+	tst	r0,r0
+	bt	bc_none
+	mov	r12,r4			! tadec_jpeg_big(file, len, big, arena)
+	mov.l	bc_len,r1
+	mov.l	@r1,r5
+	mov	r10,r6
+	mov.w	bc_so,r7
+	add	r12,r7
+	mov.l	bc_jbig,r1
+	jsr	@r1
+	nop
+	tst	r0,r0
+	bf	bc_none
+bc_pub:	mov	#1,r0
+	mov.l	r0,@(12,r14)		! +0x8C = published
+	mov	r11,r4			! row n -> our big
+	bsr	bc_set
+	mov	r10,r5
+	bra	bc_ret
+	nop
+bc_none:
+	mov	#0,r0			! no image: the row stays black (tried once)
+bc_ret:	mov.l	@r15+,r14
+	mov.l	@r15+,r13
+	mov.l	@r15+,r12
+	mov.l	@r15+,r11
+	mov.l	@r15+,r10
+	lds.l	@r15+,pr
+	rts
+	nop
+
+! bc_drop: r14 = state; its row (if any) back to the black buffer, state cleared. Uses r0-r5.
+bc_drop:
+	mov.l	@r14,r4
+	tst	r4,r4
+	bt	1f
+	mov	#8,r0			! RAMB is 0xFF from the image: only a row 1-8 is ours
+	cmp/hi	r0,r4
+	bt	2f
+	sts.l	pr,@-r15
+	mov.l	bc_blk,r5
+	bsr	bc_set
+	nop
+	lds.l	@r15+,pr
+2:	mov	#0,r0
+	mov.l	r0,@r14
+	mov.l	r0,@(4,r14)
+1:	rts
+	nop
+
+! bc_chk: r11 = n, r14 = state. If row n's image was published (+0x8C) and
+! S(n)+0x24 is no longer tadec's buffer, point it there again. Uses r0-r5.
+bc_chk:
+	sts.l	pr,@-r15
+	mov.l	@(12,r14),r0
+	cmp/eq	#1,r0
+	bf	1f
+	mov.l	bc_bbuf,r1
+	jsr	@r1
+	nop
+	mov	r0,r5			! r5 = our buffer
+	tst	r5,r5
+	bt	1f
+	mov	r11,r1			! S(n)+0x24
+	mov.w	bc_220,r2
+	mulu.w	r2,r1
+	sts	macl,r1
+	mov.l	bc_side,r2
+	add	r2,r1
+	add	#0x24,r1
+	mov.l	@r1,r1
+	cmp/eq	r5,r1
+	bt	1f
+	bsr	bc_set
+	mov	r11,r4
+1:	lds.l	@r15+,pr
+	rts
+	nop
+
+! bc_set: row r4 (1-8) big = r5 (ArtReq entry +16, slot S+0x24), S+0x0C bit 1
+! and the side byte bit 0x10: the packer sends the row again. Uses r0-r3.
+bc_set:
+	mov	r4,r0
+	mov	#20,r1
+	mulu.w	r1,r0
+	sts	macl,r2
+	mov.l	bc_ent0,r1
+	add	r1,r2
+	mov.l	r5,@(16,r2)		! entry big
+	mov.w	bc_220,r1
+	mulu.w	r1,r4
+	sts	macl,r2
+	mov.l	bc_side,r3
+	add	r3,r2			! S
+	mov	r2,r1
+	add	#0x24,r1
+	mov.l	r5,@r1			! S+0x24 big
+	add	#0x0c,r2
+	mov.b	@r2,r0
+	or	#2,r0
+	mov.b	r0,@r2			! S+0x0C bit 1: send the artwork
+	mov.b	@r3,r0
+	or	#0x10,r0
+	rts
+	mov.b	r0,@r3			! side 0: artwork changed
+	.p2align 1
+bc_so:		.word	0x4000
+bc_bo:		.word	0x1180
+bc_n:		.word	0x6660 / 4
+bc_220:		.word	0x220
+bc_84:		.word	0x84
+	.p2align 2
+bc_tab:		.long RAMB+0x10000	! rowwave's table: want[n] +0x10, state +0x80
+bc_ui:		.long 0x0B54336C	! MAIN UI class: 4 INFO
+bc_cur:		.long 0x0B5433B8	! cursor row - 1 (0-7), side 0
+bc_jok:		.long RAMB+0x100A8	! ja_jokw: the JPU gave the big
+bc_rok:		.long RAMB+0x10094	! rw_art: a decode worked
+bc_len:		.long RAMB+0x100A4	! the file's length
+bc_bbuf:	.long TADEC+0x24	! tadec_bigbuf()
+bc_jbig:	.long TADEC+0x20	! tadec_jpeg_big()
+bc_blk:		.long RAMB+0x9000	! rowwave's shared black big
+bc_ent0:	.long 0x0B543438	! ArtReq entries (n * 20)
+bc_side:	.long 0x0B5434EC	! slot 0 = side byte; S = + n * 0x220
+bc_bk:		.long browse_key - bc_bk
+bc_ck:		.long canon_key - bc_ck
+bc_sm:		.long set_medium - bc_sm
+bc_tr:		.long tp_resolve - bc_tr
+bc_ra:		.long rw_art - bc_ra

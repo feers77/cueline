@@ -3,8 +3,8 @@
 What `./build.sh` does, step by step. One script builds both profiles from the same sources:
 
 ```
-./build.sh C2KNXS2.UPD                  # RELEASE (R24R3r)
-PROFILE=dev ./build.sh C2KNXS2.UPD      # DEV (R24R3n)
+./build.sh C2KNXS2.UPD                  # RELEASE (R25R2r)
+PROFILE=dev ./build.sh C2KNXS2.UPD      # DEV (R25R2n)
 ./build.sh C2KNXS2.UPD --out DIR        # other output directory (default ./out-<profile>)
 ./build.sh C2KNXS2.UPD --no-keyshift    # a variant without KEY SHIFT / KEY SYNC (no reference sha)
 ```
@@ -17,7 +17,9 @@ Outputs in `out-<profile>/`: `C2KNXS2.UPD`, `build.log`, `verify.txt`, `bootchec
 1. **Input sha256.** The `.UPD` must be the official 1.87 (sha256 in `build.sh`). Anything else stops the build.
 2. **Tools.** `sh4-linux-gnu-{gcc,as,ld,objcopy,nm,readelf}`, Python >= 3.8 with Pillow (FreeType), numpy, fontTools.
 3. **Fonts.** The UI font and the fallback font are checked by sha256. Another font builds, with a warning, and the
-   output sha will differ.
+   output sha will differ. Published builds use Cueline Sans: the CDJ-3000 UI font cannot be redistributed and
+   is not in this repository. If you own a CDJ-3000 and you have that font file yourself, pass it with
+   `--font-ttf`. Do not commit or share that file. Cueline Builder and the Web Builder always use Cueline Sans.
 4. **Sources.** `MANIFEST.txt` lists the sha256 of every file. If `mods/` and `scripts/` match it, the build gets the
    **reference build ID**. Otherwise it gets a local one: `<TAG>m <YYYYMMDD-HHMM> <HASH8>`, where HASH8 is
    `patch_main.source_hash()` (sha256 over every `mods/` source, path and content).

@@ -8,7 +8,7 @@ SECTIONS
 	.v2 : {
 		KEEP(*(.text.entry))
 		*(.text*)
-		EXCLUDE_FILE(*font.o *atlas.o) *(.rodata*)
+		EXCLUDE_FILE(*font.o *atlas.o *cjk.o) *(.rodata*)
 		*(.data*)
 		*(.sdata*)
 		*(.bss*)
@@ -21,6 +21,7 @@ SECTIONS
 		__v2ro_start = .;
 		*font.o(.rodata*)
 		*atlas.o(.rodata*)
+		*cjk.o(.rodata*)	/* -DV2_CJK only: the Unicode -> stock glyph table (cjkgen.py) */
 		. = ALIGN(4);
 		__v2ro_end = .;
 		LONG(0x56325230)	/* "V2R0": end of the read-only image */

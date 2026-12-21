@@ -16,11 +16,25 @@
 
 	.text
 wave3detail:
-	mov.l	p_words,r0
+	! R24L5b (M1): WAVEFORM COLOR = RGB keeps the record's own PWV5 words, so RGB
+	! draws its real data instead of a hue made from the 3-band words. modsmenu's
+	! heartbeat: byte +3 = 0x4C when valid, byte 0 & 0x18 = 0 3BAND / 8 RGB / 0x10
+	! BLUE (as rw_isblue in main_touchaudio.s). No heartbeat: 3-band, as before.
+	mov.l	p_hb,r1
+	mov.b	@(3,r1),r0
+	cmp/eq	#0x4C,r0
+	bf	1f
+	mov.b	@r1,r0
+	and	#0x18,r0
+	cmp/eq	#0x08,r0
+	bt	out
+1:	mov.l	p_words,r0
 	mov.l	@r0,r1			! packed words, 0 or -1 when there are none
 	cmp/pl	r1
 	bf	out
 	mov.l	@(4,r0),r2		! n
+	cmp/pl	r2			! R24L7: n <= 0 never enters the dt loop (it would run 2^32 words)
+	bf	out
 	mov.l	p_record,r3
 	mov.l	@r3,r3			! the re-encoded record
 	tst	r3,r3
@@ -45,3 +59,4 @@ out:
 	.p2align 2
 p_words:	.long 0x081FFFF4
 p_record:	.long 0x0B531EB8
+p_hb:		.long 0x0B568C9C + 0x54

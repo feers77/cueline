@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 2.5 -- 2026-12-21: RELEASE `R25R2r` / DEV `R25R2n` (labels MAIN 2.66 / GUI 2.60, source hash `f7db6611`)
+Bug-fix release: INFO over browse, waveform modes and blink, LINK preview. No new features.
+Changes since 2.4:
+- **INFO over browse (bug fix):** leaving a Cueline screen no longer skips the original firmware's draw, which
+  could leave a white panel. Confirmed on real decks.
+- **Waveforms (bug fix):** 3BAND / RGB / BLUE keep their own look after a mode change and a new load; bar marks
+  and the wave's whites blink less at zooms 3–4. Confirmed on real decks.
+- **LINK preview (hardening):** a short USB/NFS read no longer drops the preview lookup.
+- **Preview decoder (hardening):** further bounds checks on malformed files.
+- **Tested on real decks:** The fixes ran on two real CDJ-2000NXS2 with a private build of the same code that used a different UI font; the published build with Cueline Sans passed the emulator gates.
+- **Versioning:** MAIN 2.66 / GUI 2.60; UTILITY > INFO > BUILD shows
+  `Cueline-2.5 <hash>`. 2.5 installs over 2.4, 2.3.1, 2.3, 2.2, 2.1.1 and 2.1 without a factory reset.
+Known issues: KEY SHIFT has no effect on tracks of 48 / 88.2 / 96 kHz (they play unshifted). KEY SYNC with the 2.3
+engine and the menu languages were checked in the emulator, not yet measured on real decks. The first preview over
+LINK from another deck's USB can take a moment (the index is built once). The WAVEFORM meter may sit 1 pixel row off
+vertically.
+
 ## 2.4 -- 2026-11-25: RELEASE `R24R3r` / DEV `R24R3n` (labels MAIN 2.32 / GUI 2.26, source hash `40366745`)
 Small maintenance release: touch, phase meter and preview-decoder hardening from the code review. No new features.
 Changes since 2.3.1:
