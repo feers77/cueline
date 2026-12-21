@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features &mdash; Cueline</title>
+<meta name="description" content="Every Cueline feature in detail: screens, waveforms, KEY SHIFT and KEY SYNC, phase meter, Link Cue, LIGHT MODE and the UTILITY settings, with how to use each one on the deck.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d10'/%3E%3Cg fill='%234ba6ff'%3E%3Crect x='5' y='13' width='3' height='6' rx='1'/%3E%3Crect x='10' y='9' width='3' height='14' rx='1'/%3E%3Crect x='19' y='7' width='3' height='18' rx='1'/%3E%3Crect x='24' y='12' width='3' height='8' rx='1'/%3E%3C/g%3E%3Crect x='15' y='4' width='2' height='24' fill='%23ff4136'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('cueline-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/release.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Cueline home"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="4" y="13" width="3.4" height="6" rx="1"/><rect x="9.4" y="8.5" width="3.4" height="15" rx="1"/><rect x="19.4" y="6" width="3.4" height="20" rx="1"/><rect x="24.8" y="11.5" width="3.4" height="9" rx="1"/></g><rect x="15" y="2.5" width="2" height="27" rx="1" fill="var(--play)"/></svg><span>Cueline</span></a>
+    <span class="spacer"></span>
+    <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="site-nav" id="site-nav" aria-label="Site">
+      <ul><li><a href="index.html">Overview</a></li><li><a href="features.html" aria-current="page">Features</a></li><li><a href="install.html">Install &amp; rollback</a></li><li><a href="build.html" class="cta">Build your firmware</a></li><li><a href="https://github.com/feers77/cueline" rel="noopener">GitHub</a></li></ul>
+    </nav>
+    <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<div class="page-head"><div class="wrap">
+  <p class="eyebrow">Features</p>
+  <h1>Everything Cueline does</h1>
+  <p>One entry per feature: what it does, where to find it on the deck, and what it needs. This page describes the normal (RELEASE) build of Cueline <span data-rel="version">the current release</span>.</p>
+</div></div>
+<div class="wrap docs">
+<nav class="toc" aria-label="On this page">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#legend">How to read this</a></li>
+    <li><a href="#screens">Screens</a><ul>
+      <li><a href="#player-screen">Player screen</a></li>
+      <li><a href="#browse">BROWSE</a></li>
+      <li><a href="#touch-lists">Touch lists and row colours</a></li>
+      <li><a href="#browse-pages">Filter, MY TAG, SEARCH, TAG LIST</a></li>
+      <li><a href="#source-list">SOURCE list</a></li>
+      <li><a href="#info-page">INFO page</a></li>
+      <li><a href="#short-cut">SHORT CUT</a></li>
+      <li><a href="#menu-utility">MENU and UTILITY</a></li>
+      <li><a href="#speed">Speed</a></li>
+      <li><a href="#font">Font and icons</a></li>
+      <li><a href="#languages">Languages</a></li></ul></li>
+    <li><a href="#waveforms">Waveforms</a><ul>
+      <li><a href="#detail-waveform">Detail waveform</a></li>
+      <li><a href="#zoom">Six zoom levels</a></li>
+      <li><a href="#waveform-color">3BAND / RGB / BLUE</a></li>
+      <li><a href="#waveform-shape">WAVEFORM FULL / HALF</a></li>
+      <li><a href="#current-position">Current position</a></li>
+      <li><a href="#beat-grid">Beat grid and beat numbers</a></li>
+      <li><a href="#markers">Cue, loop and memory markers</a></li>
+      <li><a href="#loops-slip">Loops and slip ghost</a></li>
+      <li><a href="#overview">Overview strip</a></li>
+      <li><a href="#grid-adjust">GRID ADJUST</a></li></ul></li>
+    <li><a href="#key">Key</a><ul>
+      <li><a href="#key-format">KEY FORMAT</a></li>
+      <li><a href="#key-colours">Key colours</a></li>
+      <li><a href="#key-shift">KEY SHIFT</a></li>
+      <li><a href="#key-sync">KEY SYNC</a></li>
+      <li><a href="#key-sync-button">KEY SYNC BUTTON</a></li></ul></li>
+    <li><a href="#tempo">Tempo and sync</a><ul>
+      <li><a href="#tempo-takeover">Tempo takeover</a></li>
+      <li><a href="#tempo-master">Tempo master</a></li>
+      <li><a href="#phase-meter">Phase meter</a></li>
+      <li><a href="#phase-waveform">The master's waveform</a></li>
+      <li><a href="#link-offset">LINK OFFSET</a></li>
+      <li><a href="#countdowns">Cue countdowns</a></li>
+      <li><a href="#beat-jump">BEAT JUMP and BEAT LOOP</a></li>
+      <li><a href="#players-5-6">Players 5 and 6</a></li></ul></li>
+    <li><a href="#link">Link Cue and audio</a><ul>
+      <li><a href="#link-cue">Link Cue</a></li>
+      <li><a href="#touch-cue">Touch Cue</a></li>
+      <li><a href="#link-cue-setting">LINK CUE setting</a></li>
+      <li><a href="#wav32">WAV 32-bit</a></li></ul></li>
+    <li><a href="#modes">Display modes</a><ul>
+      <li><a href="#light-mode">LIGHT MODE</a></li>
+      <li><a href="#bpm-decimals">BPM DECIMALS</a></li></ul></li>
+    <li><a href="#utility">UTILITY reference</a></li>
+    <li><a href="#pro-dj-link">Pro DJ Link</a></li>
+    <li><a href="#safety">Safety</a></li>
+    <li><a href="#limits">Known limits</a></li>
+  </ul>
+</nav>
+<div class="content">
+
+<section id="legend">
+  <h2>How to read this page</h2>
+  <p class="intro">Some features need extra gear, and not every feature has been confirmed on real hardware yet. Each entry is tagged:</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Tag legend"><table>
+    <thead><tr><th scope="col">Tag</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag need">Pro DJ Link</span></td><td>The deck must be connected to other players or a mixer with LAN cables (LINK).</td></tr>
+      <tr><td><span class="tag need">DJM-A9</span></td><td>Needs a DJM-A9 mixer with its LINK CUE headphone function, on Pro DJ Link.</td></tr>
+      <tr><td><span class="tag need">CDJ-3000</span></td><td>Only applies when a CDJ-3000 is on the same Pro DJ Link.</td></tr>
+      <tr><td><span class="tag need">rekordbox analysis</span></td><td>The track must be analysed and exported with rekordbox.</td></tr>
+      <tr><td><span class="tag status">Emulator only</span></td><td>Checked in the project's test emulator, not yet on a real deck.</td></tr>
+      <tr><td><span class="tag status">Not yet confirmed on a deck</span></td><td>Built and present, but without a dedicated test on real hardware yet.</td></tr>
+    </tbody>
+  </table></div>
+  <p>On the deck, hold <strong>MENU/UTILITY</strong> to open UTILITY. Paths are written like <span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; LIGHT MODE</span>. Grey boxes labelled "Help text on the deck" quote what the deck itself shows under the list when you select that setting.</p>
+</section>
+
+<section id="screens">
+  <h2>Screens</h2>
+  <p class="intro">All screens follow the CDJ-3000 layout, scaled to the NXS2's 800 &times; 480 touch screen.</p>
+
+  <article class="feat" id="player-screen">
+    <h3>Player screen</h3>
+    <p>The main screen while you play, in CDJ-3000 proportions.</p>
+    <ul>
+      <li><strong>Header:</strong> the source, the track title, artwork, key and track length, and the tiles that open the pad row: BEAT LOOP, KEY SHIFT and BEAT JUMP.</li>
+      <li><strong>Detail waveform:</strong> the scrolling waveform with the playhead. The playhead is red while playing, white when paused and yellow in SLIP.</li>
+      <li><strong>Pad row under the waveform:</strong> CDJ-3000-style BEAT LOOP, BEAT JUMP, KEY SHIFT and GRID ADJUST pads. While the row is open the waveform is drawn at half height.</li>
+      <li><strong>Right column:</strong> a BPM box with a MASTER tab and BEAT SYNC, the tempo % and tempo range, MT (MASTER TEMPO) and a KEY box.</li>
+      <li><strong>Deck bar:</strong> status boxes for SINGLE, AUTO CUE, REV / VINYL, QUANTIZE and A.HOT CUE (red = ON, white = rekordbox SETTING, hidden = OFF).</li>
+      <li><strong>Player number:</strong> it blinks while the deck is still agreeing its number with the other players.</li>
+      <li><strong>Overview strip</strong> along the bottom: the whole track (<a href="#overview">see below</a>).</li>
+    </ul>
+    <figure><img loading="lazy" src="img/player.png" width="800" height="480" alt="Player screen with an RGB scrolling waveform and its beat grid, the phase meter above it, the REMAIN time, the tempo and BPM boxes and the overview strip along the bottom."><figcaption>Player: RGB waveform, beat grid, phase meter, overview.</figcaption></figure>
+    <p class="muted">Tracks without rekordbox analysis play normally, but show no waveform, overview or beat grid, as on the CDJ-3000.</p>
+  </article>
+
+  <article class="feat" id="browse">
+    <h3>BROWSE</h3>
+    <ul>
+      <li>A <strong>category icon rail</strong> on the left: tap an icon to open that category.</li>
+      <li>A <strong>header</strong> with back, the list title, PREVIEW and INFO.</li>
+      <li><strong>Column headers:</strong> tap one to sort by that column.</li>
+      <li><strong>Track rows</strong> with a mini waveform, a small artwork thumbnail, the title, BPM and KEY.</li>
+      <li>A thin <strong>deck strip</strong> along the bottom of every non-player screen shows the loaded track.</li>
+      <li><strong>Hot-cue badges</strong> on the browse strip and a <strong>green KEY</strong> on the selected row, as on the CDJ-3000.</li>
+    </ul>
+    <div class="figs2">
+      <figure><img loading="lazy" src="img/browse.png" width="800" height="480" alt="BROWSE track list with a mini waveform, title, BPM and KEY on every row; the loaded row is selected in blue with its key badge in green."><figcaption>BROWSE: mini waveform, BPM and KEY on every row.</figcaption></figure>
+      <figure><img loading="lazy" src="img/shortcut.png" width="800" height="480" alt="SHORT CUT screen: tiles for the phase meter style, hot cue auto load, LCD and jog brightness, quantize and beat jump values, waveform colour and current position, and the media source."><figcaption>SHORT CUT: the settings you change during a set.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="feat" id="touch-lists">
+    <h3>Touch lists and row colours</h3>
+    <p>Lists, pop-ups, UTILITY and the KEY SHIFT and GRID ADJUST panels work by touch, like on the CDJ-3000.</p>
+    <ul>
+      <li>A tap selects a row <strong>when you lift your finger</strong>. <strong>Drag</strong> to scroll; <strong>flick</strong> and the list keeps moving for a moment.</li>
+      <li>The row under your finger is highlighted. The selected row has a <strong>LOAD</strong> button.</li>
+      <li><strong>Letter jump:</strong> turn the rotary selector fast and the list jumps to the next first letter, shown in a box.</li>
+    </ul>
+    <h4>Row colours</h4>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Row colours"><table>
+      <thead><tr><th scope="col">Row looks like</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Bright green</td><td>The track playing on this deck</td></tr>
+        <tr><td>Dark green</td><td>Already played on this deck in this session (it was loaded <em>and</em> played)</td></tr>
+        <tr><td>No colour</td><td>Only previewed: a preview leaves no mark, as on the CDJ-3000</td></tr>
+        <tr><td>Bright green with a moving line</td><td>Being previewed right now</td></tr>
+        <tr><td>Dimmed green</td><td>Loaded on another deck</td></tr>
+        <tr><td>Green cell in the KEY column</td><td>Key compatible with the tempo master (needs Pro DJ Link)</td></tr>
+      </tbody>
+    </table></div>
+  </article>
+
+  <article class="feat" id="browse-pages">
+    <h3>TRACK FILTER, MY TAG, SEARCH, TAG LIST and pop-ups</h3>
+    <p>The other browse pages are drawn in the CDJ-3000 layout too:</p>
+    <ul>
+      <li><strong>TRACK FILTER:</strong> BPM range, a Camelot key grid, rating, colour and MY TAG.</li>
+      <li><strong>MY TAG:</strong> categories combined with AND / OR.</li>
+      <li><strong>SEARCH</strong> results, and <strong>TAG LIST</strong> rows with a mini waveform, BPM and KEY.</li>
+      <li><strong>Pop-ups:</strong> SORT, LIST MENU, TAG LIST MENU and the LOAD PREVIOUS TRACK pane.</li>
+      <li>The deck's own dialogs (MY SETTINGS, REMOVE ALL TRACKS and others) show in their normal place, with the selected option readable.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="source-list">
+    <h3>SOURCE list (LINK key)</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span> for other players' media</li></ul>
+    <p>Press <strong>LINK</strong> to open the SOURCE list. The deck's own SD and USB come first, then one row for every medium on the LINK. Each row has a player-number box, a LINK tag and a medium icon; the pane on the right shows the selected medium's songs, playlists, date and used / free space.</p>
+    <figure><img loading="lazy" src="img/source_link.png" width="800" height="480" alt="SOURCE list with two rows: the deck's own USB marked Loaded, and a USB on player 4 reached over LINK, selected."><figcaption>SOURCE: your media and other players' media over LINK.</figcaption></figure>
+  </article>
+
+  <article class="feat" id="info-page">
+    <h3>INFO page</h3>
+    <p>The selected track's details in the CDJ-3000 layout, with a large artwork and a <strong>LOAD</strong> button. Leaving INFO (or any Cueline screen) no longer leaves a white panel on BROWSE.</p>
+  </article>
+
+  <article class="feat" id="short-cut">
+    <h3>SHORT CUT page</h3>
+    <p>Press <strong>SHORTCUT</strong>, then tap a tile to change a setting:</p>
+    <ul>
+      <li>WAVEFORM / PHASE / 4 BARS (the <a href="#phase-meter">phase meter</a> style)</li>
+      <li>HOT CUE AUTO LOAD, QUANTIZE</li>
+      <li>WAVEFORM COLOR and POSITION (where the playhead sits)</li>
+      <li>LCD brightness and JOG brightness (with &lt; and &gt;)</li>
+      <li>BEAT JUMP value (1 to 64 beats)</li>
+      <li>MY SETTINGS</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="menu-utility">
+    <h3>MENU and UTILITY</h3>
+    <ul>
+      <li>In BROWSE, <strong>MENU/UTILITY</strong> opens the list menus (SORT, LIST MENU and so on) as CDJ-3000 pop-ups.</li>
+      <li><strong>Hold MENU/UTILITY</strong> to open UTILITY, as on the official firmware.</li>
+      <li>UTILITY is sorted into the six CDJ-3000 categories: <strong>DJ SETTING, DISPLAY (LCD), DISPLAY (INDICATOR), PRO DJ LINK, SYSTEM</strong> and <strong>INFO</strong>. Tap a category tile on the left to jump there. Options are shown as a radio-button list.</li>
+      <li>Every setting that Cueline adds or changes shows a short <strong>help text</strong> under the list when you select it. They are all in the <a href="#utility">UTILITY reference</a>.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="speed">
+    <h3>Speed</h3>
+    <p>The player screen runs at <strong>60 frames per second</strong>; lists and INFO run at around 50&ndash;60 fps (measured on real decks). Frames are built off-screen, so the panel does not flicker, and closing a screen does not flash the stock screen.</p>
+  </article>
+
+  <article class="feat" id="font">
+    <h3>Font and icons</h3>
+    <p><strong>Cueline Sans</strong> is the project's own open UI font (SIL Open Font License). Its digits all have the same width, so the BPM and the time do not jitter as they change. The icons are the project's own, in the 3000 style. The Web Builder, Cueline Builder and the published builds all use this font.</p>
+  </article>
+
+  <article class="feat" id="languages">
+    <h3>Languages</h3>
+    <p>The deck's own menus are available in <strong>seven languages</strong>: <span class="path">UTILITY &rarr; LANGUAGE</span> offers English, French, German, Italian, Dutch, Spanish and Portuguese.</p>
+    <ul>
+      <li>Cueline's own screens and the names of the UTILITY items stay in English in every language.</li>
+      <li>The other menu languages of the official firmware, and the Chinese and Korean fonts, were removed to free space for the features.</li>
+    </ul>
+    <ul class="tags"><li><span class="tag status">Emulator only</span> the menu languages have not had a dedicated test on a real deck</li></ul>
+  </article>
+</section>
+
+<section id="waveforms">
+  <h2>Waveforms</h2>
+  <p class="intro">Waveforms, the overview and the beat grid come from the track's rekordbox analysis.</p>
+
+  <article class="feat" id="detail-waveform">
+    <h3>Detail waveform at 60 fps</h3>
+    <ul class="tags"><li><span class="tag need">rekordbox analysis</span></li></ul>
+    <p>The detail waveform runs on the display's own hardware layer and scrolls smoothly in 1-pixel steps at 60 frames per second. It is always drawn mirrored around its centre line, as on the CDJ-3000.</p>
+  </article>
+
+  <article class="feat" id="zoom">
+    <h3>Six zoom levels</h3>
+    <p>The same six zoom levels as on the CDJ-3000. Zoom changes show at once.</p>
+    <h4>How to use it</h4>
+    <p>On the player screen, turn the rotary selector to zoom in and out. To reach the sixth and closest level, keep turning past the official firmware's closest zoom; the first turn back out leaves it.</p>
+  </article>
+
+  <article class="feat" id="waveform-color">
+    <h3>WAVEFORM COLOR: 3BAND, RGB or BLUE</h3>
+    <p>All three use CDJ-3000 colours, for both the detail and the overview waveform. The deck always asks for the colour waveform data, whatever colour is stored on your stick. After a mode change and a new load, 3BAND / RGB / BLUE keep their own look. Bar marks and the wave's whites blink less at zooms 3–4.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Waveform colour modes"><table>
+      <thead><tr><th scope="col">Mode</th><th scope="col">Look</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">3BAND (default)</th><td>Low / mid / high in separate colours. Needs the rekordbox 3-band data; if a track does not have it, the RGB look is used instead.</td></tr>
+        <tr><th scope="row">RGB</th><td>Colour by frequency.</td></tr>
+        <tr><th scope="row">BLUE</th><td>The classic blue waveform.</td></tr>
+      </tbody>
+    </table></div>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; WAVEFORM COLOR</span>, or the WAVEFORM COLOR tile in SHORT CUT.</p>
+    <p class="helptext">The detail and overview waveform colours:<br>3BAND (low / mid / high), RGB or BLUE.</p>
+    <div class="figs2">
+      <figure><img loading="lazy" src="img/player_3band.png" width="800" height="480" alt="Player screen with the detail waveform and the overview drawn in 3BAND colours."><figcaption>Player in 3BAND.</figcaption></figure>
+      <figure><img loading="lazy" src="img/player_blue.png" width="800" height="480" alt="Player screen with the detail waveform and the overview drawn in BLUE."><figcaption>Player in BLUE.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="feat" id="waveform-shape">
+    <h3>WAVEFORM FULL / HALF</h3>
+    <p>Sets the shape of the <strong>overview strip</strong> and of the <strong>mini waveforms in the browse rows</strong>. The detail waveform does not change: it is always mirrored.</p>
+    <ul>
+      <li><strong>FULL</strong> (default): drawn up from the bottom, full height.</li>
+      <li><strong>HALF</strong>: mirrored around the centre line.</li>
+      <li>In <strong>3BAND</strong> the overview is always drawn from the bottom, as on the CDJ-3000.</li>
+    </ul>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; WAVEFORM</span>. Saved only with a HISTORY NAME of 29 characters or fewer (<a href="#saved">why</a>).</p>
+    <p class="helptext">The overview and browse mini waveforms' shape:<br>Full: drawn up from the bottom, full height.<br>Half: mirrored around the centre line.</p>
+  </article>
+
+  <article class="feat" id="current-position">
+    <h3>WAVEFORM CURRENT POSITION</h3>
+    <p>The playhead sits in the <strong>CENTER</strong> of the detail waveform (default) or on the <strong>LEFT</strong>, to see more of what comes next.</p>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; WAVEFORM CURRENT POSITION</span>, or the POSITION tile in SHORT CUT.</p>
+    <p class="helptext">Where the playhead sits in the detail waveform:<br>CENTER, or LEFT to see more of what comes next.</p>
+  </article>
+
+  <article class="feat" id="beat-grid">
+    <h3>Beat grid and beat numbers</h3>
+    <p>Beat grid ticks are drawn in the waveform, with red downbeats. With <strong>BEAT NUMBERS</strong> on, numbers over the grid show how many beats away the next beats are (for example 4 or 8 beats ahead of the playhead), counting to the next bar as on the CDJ-3000.</p>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; BEAT NUMBERS</span> (OFF / ON). This row is temporary: it is <strong>not saved</strong> and is ON again at every power-on.</p>
+    <p class="helptext">On: beat numbers over the detail waveform's grid,<br>counting to the next bar (CDJ-3000 style).</p>
+    <p class="muted">When this deck becomes the tempo master, a MASTER PLAYER label shows at the playhead for a moment (needs Pro DJ Link).</p>
+  </article>
+
+  <article class="feat" id="markers">
+    <h3>Cue, loop and memory markers; HOT CUE COLOR</h3>
+    <p>Hot cues, memory cues and loops show in their rekordbox colours, and the comment of the next cue shows in the waveform.</p>
+    <ul class="tags"><li><span class="tag status">Emulator only</span> colours and comments were checked with test tracks in the emulator</li></ul>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DJ SETTING &rarr; HOT CUE COLOR</span>. This is a stock item that Cueline now follows on screen.</p>
+    <p class="helptext">On: hot cues in their rekordbox colours.<br>Off: every hot cue in the default green (CDJ-3000 style).</p>
+  </article>
+
+  <article class="feat" id="loops-slip">
+    <h3>Loops and slip ghost</h3>
+    <ul>
+      <li>The active loop is shaded in the waveform, and its length in beats shows under the playhead.</li>
+      <li>While <strong>SLIP</strong> is on, a blue marker in the detail waveform and in the overview shows where the track really is.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="overview">
+    <h3>Overview strip</h3>
+    <ul>
+      <li>Hot-cue badges, memory-cue triangles, a minute ruler, and a darker colour for the part already played.</li>
+      <li><strong>Tap</strong> the strip to jump there (tap-to-search).</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="grid-adjust">
+    <h3>GRID ADJUST on the display</h3>
+    <p>When you shift the beat grid with the deck's own <strong>GRID ADJUST</strong> (hold PUSH on the player screen, or tap ZOOM &ndash; GRID), the grid drawn in the waveform follows the shift.</p>
+    <ul>
+      <li>GRID ADJUST itself is the official firmware's: the offset is the deck's, it is kept per track, and the deck's beat phase follows it. Cueline only makes the <strong>drawn</strong> grid agree with it.</li>
+      <li><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; GRID ADJUST</span> OFF makes the drawn grid ignore the shift. The row is temporary: it is <strong>not saved</strong> and is ON again at every power-on.</li>
+    </ul>
+  </article>
+</section>
+
+<section id="key">
+  <h2>Key</h2>
+  <p class="intro">Key display, key shifting and key matching, following the CDJ-3000.</p>
+
+  <article class="feat" id="key-format">
+    <h3>KEY FORMAT</h3>
+    <p>Chooses how keys are written everywhere in the UI: the player, browse, INFO, the KEY SHIFT panel, the KEY list and the filter.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Key formats"><table>
+      <thead><tr><th scope="col">Option</th><th scope="col">Example</th></tr></thead>
+      <tbody><tr><th scope="row">ALPHANUMERIC (default)</th><td>8A, 12B (Camelot style)</td></tr><tr><th scope="row">CLASSIC</th><td>Am, F#, Eb (as in rekordbox)</td></tr></tbody>
+    </table></div>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; KEY FORMAT</span>. Saved only with a HISTORY NAME of 29 characters or fewer.</p>
+    <p class="helptext">How every key is shown (player, browse, INFO, KEY SHIFT):<br>Alphanumeric: 8A, 12B - Classic: Am, F#, Eb (as rekordbox).</p>
+  </article>
+
+  <article class="feat" id="key-colours">
+    <h3>Key colours</h3>
+    <ul>
+      <li>The <strong>KEY box</strong> turns green when your key fits the master's key, and compatible keys get a <strong>green cell</strong> in the browse KEY column (both need Pro DJ Link).</li>
+      <li>With MASTER TEMPO <strong>off</strong>, moving the tempo fader also changes the pitch: the key you actually hear then shows in <strong>grey</strong>.</li>
+      <li>A key changed with KEY SHIFT shows in <strong>orange</strong>.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="key-shift">
+    <h3>KEY SHIFT</h3>
+    <ul class="tags"><li><span class="tag ok">Measured on real decks</span></li><li><span class="tag">44.1 kHz tracks</span></li></ul>
+    <p>Changes the key in semitone steps, from <strong>&minus;12 to +11</strong>, without changing the tempo. It works inside the deck's own MASTER TEMPO engine, the way the CDJ-3000 does it, with MASTER TEMPO on or off. Tempo and position stay exact at every shift.</p>
+    <figure><img loading="lazy" src="img/keyshift_panel.png" width="800" height="480" alt="KEY SHIFT panel on the player screen: a minus 1 tile showing the key 6A, the current shift plus 2 with RESET, a plus 1 tile showing 8A, and a KEY SYNC tile; the waveform is drawn at half height above it."><figcaption>The KEY SHIFT panel: each tile shows the key you will get.</figcaption></figure>
+    <h4>How to use it</h4>
+    <ol>
+      <li>Turn on <span class="path">UTILITY &rarr; DJ SETTING &rarr; KEY SHIFT</span> (default OFF).</li>
+      <li>On the player screen, tap the <strong>KEY SHIFT</strong> tile in the header. The KEY SHIFT panel opens in the pad row.</li>
+      <li>Tap <strong>&minus;1</strong> or <strong>+1</strong> to shift one semitone down or up. Each tile shows the key you will get.</li>
+      <li>The middle tile shows the current shift. Tap <strong>RESET</strong> to go back to the original key.</li>
+      <li>Tap the header tile again to close the panel.</li>
+    </ol>
+    <p class="helptext">Shifts the key in semitones without changing the tempo.<br>Set it with the KEY SHIFT tile on the player screen.</p>
+    <h4>With MASTER TEMPO (as on the CDJ-3000)</h4>
+    <ul>
+      <li><strong>MASTER TEMPO on:</strong> the key you hear is the original key plus the shift.</li>
+      <li><strong>MASTER TEMPO off:</strong> the tempo fader's pitch is added too.</li>
+    </ul>
+    <h4>Things to know</h4>
+    <ul>
+      <li><strong>44.1 kHz tracks only:</strong> on 48 / 88.2 / 96 kHz tracks KEY SHIFT has no effect yet (they play unshifted).</li>
+      <li>About 0.4 ms of extra delay while a shift is active.</li>
+      <li>Very fast double taps on &minus;1 / +1 can be missed. Tap at a normal pace.</li>
+      <li>Turning KEY SHIFT OFF in UTILITY sets the shift back to 0 and closes the panel.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="key-sync">
+    <h3>KEY SYNC</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span></li><li><span class="tag">KEY SHIFT must be ON</span></li><li><span class="tag status">Emulator only with the current engine</span></li></ul>
+    <p>Shifts your key to match the tempo master's key with one tap.</p>
+    <h4>How to use it</h4>
+    <ol>
+      <li>Make sure <span class="path">UTILITY &rarr; DJ SETTING &rarr; KEY SHIFT</span> is ON and a track is loaded.</li>
+      <li>Another deck must be the tempo master, with a track whose key is known.</li>
+      <li>Open the KEY SHIFT panel and tap <strong>KEY SYNC</strong>.</li>
+    </ol>
+    <h4>What happens</h4>
+    <ul>
+      <li>Your key moves to the nearest match: the same key as the master, or one Camelot step either way. The shift is at most 2 semitones.</li>
+      <li><strong>MASTER TEMPO is turned on</strong> for you, so the tempo fader no longer changes the key.</li>
+      <li>The deck keeps following the master. A blue <strong>K.SYNC</strong> badge shows where MT is normally shown.</li>
+      <li>If KEY SYNC cannot work (no key, or no master), the tile flashes white and nothing changes.</li>
+    </ul>
+    <h4>KEY SYNC ends when</h4>
+    <ul>
+      <li>you load a new track on this deck (MASTER TEMPO goes back to how it was);</li>
+      <li>you turn KEY SHIFT OFF, or MASTER TEMPO off;</li>
+      <li>you tap &minus;1, +1 or RESET (the current shift is kept).</li>
+    </ul>
+    <h4>Status</h4>
+    <ul>
+      <li><strong>NXS2 masters</strong> (running Cueline or the official firmware): the key matching was tested on real decks; with the current KEY SHIFT engine, KEY SYNC has been checked in the emulator and not yet measured on real decks.</li>
+      <li><strong>CDJ-3000 masters:</strong> the key is read from the CDJ-3000's status, including its own KEY SHIFT. Tested against a CDJ-3000 in an emulator only, not a real CDJ-3000.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="key-sync-button">
+    <h3>KEY SYNC BUTTON (HOT CUE D/H pad)</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span></li><li><span class="tag status">Lamp colour not yet confirmed on a deck</span></li></ul>
+    <p>Turns the <strong>HOT CUE D/H</strong> pad into a KEY SYNC key, like the CDJ-3000's. Pressing the pad turns KEY SYNC on or off (the same as the KEY SYNC tile), and the pad lamp tells you the state:</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="KEY SYNC pad lamp"><table>
+      <thead><tr><th scope="col">Lamp</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Off</td><td>Your key does not match the master's</td></tr>
+        <tr><td>Blue</td><td>The keys match</td></tr>
+        <tr><td>White</td><td>KEY SYNC is on</td></tr>
+        <tr><td>Blinking</td><td>The press was refused (for example KEY SHIFT is OFF)</td></tr>
+      </tbody>
+    </table></div>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DJ SETTING &rarr; KEY SYNC BUTTON</span> (default OFF = the pad is a normal hot cue pad). While it is ON, hot cues D and H cannot be used from that pad.</p>
+    <p class="helptext">Uses the HOT CUE D/H pad as KEY SYNC (CDJ-3000 style).<br>Off: no key match - Blue: keys match - White: KEY SYNC on.<br>Hot cues: pads 1-3 = A/D, B/E, C/F.</p>
+  </article>
+</section>
+
+<section id="tempo">
+  <h2>Tempo and sync</h2>
+  <p class="intro">SYNC itself, and the way the tempo master is handed over, work exactly as on the official firmware.</p>
+
+  <article class="feat" id="tempo-master">
+    <h3>Tempo master: when it moves</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span></li></ul>
+    <p>Cueline does not change the tempo master at all: the arbitration is the official firmware's, and it was
+      measured side by side against it on two decks. These are the rules, which surprise most DJs at least once:</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="When the tempo master moves"><table>
+      <thead><tr><th scope="col">What you do</th><th scope="col">What happens to the master</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">SYNC on another deck</th><td>Nothing: the master stays where it is</td></tr>
+        <tr><th scope="row">MASTER on another deck</th><td>That deck takes the master</td></tr>
+        <tr><th scope="row">MASTER on the deck that <em>already</em> is master</th><td>The master is handed to the other eligible deck</td></tr>
+        <tr><th scope="row">The master is paused</th><td>The master goes to the other playing deck, and stays there when you play again</td></tr>
+        <tr><th scope="row">The master's channel goes off air on the mixer</th><td>The master goes to the on-air deck</td></tr>
+        <tr><th scope="row">The master's track ends</th><td>The master goes to the deck that is still playing</td></tr>
+        <tr><th scope="row">The master drops off the LINK for a moment, and you press SYNC in that window</th><td>The deck you SYNCed has no master to follow and becomes the master itself</td></tr>
+      </tbody>
+    </table></div>
+    <p>The last row is the usual explanation for "SYNC stole my master": a loose cable, a switch hiccup or a
+      busy deck, not the SYNC press. If it happens often, look at the LAN between the players.</p>
+  </article>
+
+  <article class="feat" id="tempo-takeover">
+    <h3>Tempo takeover after SYNC off</h3>
+    <p>After you turn SYNC off, the deck keeps playing at the synced tempo, and your tempo fader is probably at another position. Cueline helps you pick the tempo up:</p>
+    <ul>
+      <li>The fader's own BPM shows in grey.</li>
+      <li>An <strong>arrow</strong> next to it shows which way to move the tempo fader. Move it that way until it meets the playing tempo.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="phase-meter">
+    <h3>Phase meter: PHASE / WAVEFORM / 4 BARS</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span> for the master's beats</li></ul>
+    <p>Three styles for the LINK phase meter, on the main waveform's zoom scale. Your choice is saved.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Phase meter styles"><table>
+      <thead><tr><th scope="col">Style</th><th scope="col">Shows</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">PHASE</th><td>CDJ-3000-style phase bars: a fixed time scale, one-sided beat marks and a centre line</td></tr>
+        <tr><th scope="row">WAVEFORM</th><td>The tempo master's own detail waveform (<a href="#phase-waveform">next entry</a>)</td></tr>
+        <tr><th scope="row">4 BARS</th><td>The classic NXS2 meter</td></tr>
+      </tbody>
+    </table></div>
+    <h4>How to use it</h4>
+    <p>Tap the phase meter to switch styles, or use the WAVEFORM / PHASE / 4 BARS tile in SHORT CUT.</p>
+    <figure><img loading="lazy" src="img/phase_3band.png" width="800" height="480" alt="Player screen in 3BAND with the phase meter above the waveform following the master deck."><figcaption>Phase meter following the master.</figcaption></figure>
+  </article>
+
+  <article class="feat" id="phase-waveform">
+    <h3>The master's waveform in the phase meter</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span></li><li><span class="tag need">rekordbox analysis</span></li></ul>
+    <p>In the WAVEFORM style the phase meter shows the <strong>tempo master's own detail waveform</strong>, fetched over Pro DJ Link, so you can line up the beats by eye against the master. The view runs on its own display hardware layer at full width.</p>
+    <figure><img loading="lazy" src="img/phase_waveform.png" width="800" height="480" alt="Player screen with the phase meter in WAVEFORM view: the master deck's waveform scrolls above this deck's waveform."><figcaption>Phase meter (WAVEFORM): the master's waveform over LINK.</figcaption></figure>
+    <ul>
+      <li>Works with an <strong>NXS2 master</strong>.</li>
+      <li>With a <strong>CDJ-3000 master playing from SD</strong> there is no waveform yet: only its beat grid is shown.</li>
+      <li>The WAVEFORM meter may sit 1 pixel row off vertically.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="link-offset">
+    <h3>LINK OFFSET</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span></li></ul>
+    <p>Shifts the phase meter's master line by &minus;10 &hellip; +55 ms, in 5 ms steps. The default is <strong>OFF</strong>, which behaves like the CDJ-3000.</p>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; PRO DJ LINK &rarr; LINK OFFSET</span>. Not saved: it is OFF again at every power-on.</p>
+    <p class="helptext">Moves the LINK phase meter's master line<br>earlier by this many ms. OFF (default) = like the CDJ-3000.</p>
+  </article>
+
+  <article class="feat" id="countdowns">
+    <h3>Cue countdowns</h3>
+    <p>The bars and beats left until the next cue are shown for your deck and for the master, in CDJ-3000 colours. The master's countdown needs Pro DJ Link.</p>
+  </article>
+
+  <article class="feat" id="beat-jump">
+    <h3>BEAT JUMP and BEAT LOOP</h3>
+    <ul>
+      <li>CDJ-3000-style <strong>BEAT LOOP</strong> and <strong>BEAT JUMP</strong> pads in the pad row under the waveform.</li>
+      <li>Set the <strong>BEAT JUMP value</strong> from 1 to 64 beats in SHORT CUT. Whole beats only: there is no 1/2-beat jump.</li>
+      <li>The value is saved across power-off (with a HISTORY NAME of 29 characters or fewer).</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="players-5-6">
+    <h3>Players 5 and 6</h3>
+    <ul class="tags"><li><span class="tag need">Pro DJ Link</span></li></ul>
+    <p><span class="path">UTILITY &rarr; PRO DJ LINK &rarr; PLAYER No.</span> offers AUTO and 1 to 6. Players 5 and 6 need other gear on the LINK that supports them; a deck with the official NXS2 firmware will not share its media with players 5 or 6.</p>
+    <p class="helptext">The player number on Pro DJ Link (AUTO, 1-6).<br>Players 5 and 6 need another deck that supports them.</p>
+  </article>
+</section>
+
+<section id="link">
+  <h2>Link Cue and audio</h2>
+  <p class="intro">Hear a track in your headphones before you load it.</p>
+
+  <article class="feat" id="link-cue">
+    <h3>Link Cue</h3>
+    <ul class="tags"><li><span class="tag need">DJM-A9</span></li><li><span class="tag need">Pro DJ Link</span></li><li><span class="tag ok">Tested with a real DJM-A9</span></li></ul>
+    <p>Preview any track in your list through the DJM-A9's <strong>LINK CUE</strong>, from the deck's own USB / SD or from other players' media over LINK.</p>
+    <h4>How to use it</h4>
+    <ol>
+      <li>Connect the deck and the DJM-A9 with Pro DJ Link.</li>
+      <li>In BROWSE, <strong>hold your finger on a row's mini waveform</strong>.</li>
+      <li>The track plays from that point on the mixer's LINK CUE headphones. Move your finger to move the point. The row you press stays the previewed track for the whole gesture.</li>
+      <li>Lift your finger to stop.</li>
+    </ol>
+    <h4>Things to know</h4>
+    <ul>
+      <li>Formats: <strong>MP3, FLAC and WAV</strong>. AIFF and M4A rows stay silent.</li>
+      <li>The first preview over LINK from another deck's USB can take a moment (an index is built once); after that it is immediate.</li>
+      <li>A short USB/NFS read no longer drops the preview lookup.</li>
+      <li><strong>Two Cueline decks:</strong> the mixer has a single Link Monitor slot, so the monitor follows the deck you touch last. The hand-over starts with a short delay, and holding a preview on both decks at once can interleave the audio for a few seconds.</li>
+    </ul>
+  </article>
+
+  <article class="feat" id="touch-cue">
+    <h3>Touch Cue</h3>
+    <ul class="tags"><li><span class="tag need">DJM-A9</span></li><li><span class="tag need">Pro DJ Link</span></li><li><span class="tag status">Not yet confirmed on a deck</span></li></ul>
+    <p>While a track plays, a finger on the <strong>overview strip</strong> is meant to play the loaded track from that point on the DJM-A9's LINK CUE, without touching the main output. It is built into the release, but it has had no dedicated test with a mixer on a real deck yet, so treat it as unverified.</p>
+  </article>
+
+  <article class="feat" id="link-cue-setting">
+    <h3>LINK CUE setting</h3>
+    <p>A manual override for Link Cue and Touch Cue: <strong>OFF / PREVIEW / CUE / BOTH</strong> (default BOTH). PREVIEW keeps only the browse-row and INFO preview; CUE keeps only Touch Cue on the playing track. With two Cueline decks on the LINK, set one deck to OFF to fix which deck holds the mixer's monitor.</p>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; PRO DJ LINK &rarr; LINK CUE</span>. Saved across a power cycle only when the deck's HISTORY NAME is 23 characters or shorter; with a longer name it comes back as BOTH.</p>
+  </article>
+
+  <article class="feat" id="wav32">
+    <h3>WAV 32-bit playback</h3>
+    <p>The deck plays <strong>32-bit WAV</strong> files, both integer and float. The official firmware refuses these files as unsupported. Always on; there is nothing to set.</p>
+  </article>
+</section>
+
+<section id="modes">
+  <h2>Display modes</h2>
+  <p class="intro">Two display options of Cueline's own.</p>
+
+  <article class="feat" id="light-mode">
+    <h3>LIGHT MODE</h3>
+    <p>A day theme for bright rooms. It is Cueline's own addition, not a CDJ-3000 feature.</p>
+    <ul>
+      <li><strong>OFF</strong> (default): the dark screens.</li>
+      <li><strong>LIGHT:</strong> light screens, with the waveforms kept dark on their band.</li>
+      <li><strong>FULL:</strong> the whole screen in light colours, waveforms included (daylight).</li>
+    </ul>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; LIGHT MODE</span>. Saved.</p>
+    <p class="helptext">Light: dark waveforms on a light band.<br>Full: the whole screen in light colours (daylight).</p>
+  </article>
+
+  <article class="feat" id="bpm-decimals">
+    <h3>BPM DECIMALS</h3>
+    <p>Shows the BPM with two decimals (128.00) instead of one. OFF (default) is one decimal, as on the CDJ-3000.</p>
+    <h4>Where</h4>
+    <p><span class="path">UTILITY &rarr; DISPLAY (LCD) &rarr; BPM DECIMALS</span>. Saved.</p>
+    <p class="helptext">On: the BPM shows two decimals (128.00).<br>Off: one decimal, as the CDJ-3000.</p>
+  </article>
+</section>
+
+<section id="utility">
+  <h2>UTILITY reference</h2>
+  <p class="intro">Every UTILITY item that Cueline adds or changes in the RELEASE build. Hold MENU/UTILITY to open UTILITY.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="UTILITY settings added or changed by Cueline"><table>
+    <thead><tr><th scope="col">Item</th><th scope="col">Options</th><th scope="col">Default</th><th scope="col">Saved</th></tr></thead>
+    <tbody>
+      <tr class="cat"><th colspan="4" scope="colgroup">DJ SETTING</th></tr>
+      <tr><th scope="row"><a href="#markers">HOT CUE COLOR</a></th><td>OFF / ON</td><td>as on the official firmware</td><td>yes</td></tr>
+      <tr><th scope="row"><a href="#key-shift">KEY SHIFT</a></th><td>OFF / ON</td><td>OFF</td><td>yes*</td></tr>
+      <tr><th scope="row"><a href="#key-sync-button">KEY SYNC BUTTON</a></th><td>OFF / ON</td><td>OFF</td><td>yes*</td></tr>
+      <tr class="cat"><th colspan="4" scope="colgroup">DISPLAY (LCD)</th></tr>
+      <tr><th scope="row"><a href="#languages">LANGUAGE</a></th><td>English, French, German, Italian, Dutch, Spanish, Portuguese</td><td>stock</td><td>yes</td></tr>
+      <tr><th scope="row"><a href="#light-mode">LIGHT MODE</a></th><td>OFF / LIGHT / FULL</td><td>OFF</td><td>yes</td></tr>
+      <tr><th scope="row"><a href="#bpm-decimals">BPM DECIMALS</a></th><td>OFF / ON</td><td>OFF</td><td>yes</td></tr>
+      <tr><th scope="row"><a href="#waveform-color">WAVEFORM COLOR</a></th><td>3BAND / RGB / BLUE</td><td>3BAND</td><td>yes</td></tr>
+      <tr><th scope="row"><a href="#current-position">WAVEFORM CURRENT POSITION</a></th><td>CENTER / LEFT</td><td>CENTER</td><td>yes</td></tr>
+      <tr><th scope="row"><a href="#waveform-shape">WAVEFORM</a></th><td>FULL / HALF</td><td>FULL</td><td>yes*</td></tr>
+      <tr><th scope="row"><a href="#key-format">KEY FORMAT</a></th><td>CLASSIC / ALPHANUMERIC</td><td>ALPHANUMERIC</td><td>yes*</td></tr>
+      <tr><th scope="row"><a href="#beat-grid">BEAT NUMBERS</a></th><td>OFF / ON</td><td>ON</td><td>no (ON at every power-on)</td></tr>
+      <tr><th scope="row"><a href="#grid-adjust">GRID ADJUST</a></th><td>OFF / ON</td><td>ON</td><td>no (ON at every power-on)</td></tr>
+      <tr class="cat"><th colspan="4" scope="colgroup">PRO DJ LINK</th></tr>
+      <tr><th scope="row"><a href="#players-5-6">PLAYER No.</a></th><td>AUTO / 1 &hellip; 6</td><td>AUTO</td><td>yes</td></tr>
+      <tr><th scope="row"><a href="#link-cue-setting">LINK CUE</a></th><td>OFF / PREVIEW / CUE / BOTH</td><td>BOTH</td><td>yes**</td></tr>
+      <tr><th scope="row"><a href="#link-offset">LINK OFFSET</a></th><td>OFF / &minus;10 &hellip; +55 ms</td><td>OFF</td><td>no (OFF at every power-on)</td></tr>
+      <tr class="cat"><th colspan="4" scope="colgroup">INFO</th></tr>
+      <tr><th scope="row"><a href="#build-id">BUILD</a></th><td>read-only</td><td><code data-rel="buildId">the build id</code></td><td>&mdash;</td></tr>
+    </tbody>
+  </table></div>
+  <p id="saved">* Saved in the HISTORY NAME record: kept only when your <strong>HISTORY NAME is 29 characters or fewer</strong> (<span class="path">UTILITY &rarr; SYSTEM &rarr; HISTORY NAME</span>); otherwise the value goes back to its default at power-on. The BEAT JUMP value is saved the same way.<br>** Kept only with a HISTORY NAME of 23 characters or fewer.</p>
+  <figure><img loading="lazy" src="img/utility_keyshift.png" width="800" height="480" alt="UTILITY screen on DJ SETTING with KEY SHIFT selected and set to ON, the OFF / ON choices on the right and two lines of help text under the list."><figcaption>Every Cueline item explains itself in UTILITY, in two lines.</figcaption></figure>
+  <p class="muted">The official MODS and WAV 32-BIT items are not shown: Cueline keeps them always on.</p>
+</section>
+
+<section id="pro-dj-link">
+  <h2>Pro DJ Link compatibility</h2>
+  <p class="intro">On the network, a Cueline deck is still a CDJ-2000NXS2.</p>
+  <ul>
+    <li>It appears as a stock CDJ-2000NXS2 (model name, firmware 1.87, stock keep-alive packet).</li>
+    <li>Each device gets the status format it understands: NXS2 decks get the NXS2 format plus Cueline's key fields; CDJ-3000s get the 3000 format with the key fields; mixers, rekordbox and other devices get the exact stock status.</li>
+    <li><strong>Tested with:</strong> stock CDJ-2000NXS2 decks (SYNC, tempo follow, master handoff and LINK loads both ways) and a real DJM-A9 (Link Cue).</li>
+  </ul>
+  <div class="note warn"><strong class="lbl">CDJ-3000 on the same LINK: emulator only</strong>Everything involving a CDJ-3000 or CDJ-3000X (KEY SYNC with a 3000 master, precise-position packets both ways, the 3000 showing a Cueline master's waveform) has been tested against a CDJ-3000 running in an emulator only, not real hardware. If you have a real one, the project asks for test results: see the compatibility checklist in the <a href="https://github.com/feers77/cueline/blob/main/docs/COMPATIBILITY.md" rel="noopener">repository</a>.</div>
+  <h3>Same as the stock firmware</h3>
+  <p>Cueline does not change how the tempo master is handed over:</p>
+  <ul>
+    <li>Two decks playing: pressing <strong>MASTER</strong> on the current master hands master to the other playing deck. With the decks stopped, the deck stays master.</li>
+    <li>Pausing the master hands master to a deck that is still playing.</li>
+    <li>Loading a track on a lone deck makes it the master.</li>
+  </ul>
+</section>
+
+<section id="safety">
+  <h2>Safety and support</h2>
+  <article class="feat" id="update-safe">
+    <h3>Update-safe</h3>
+    <p>In update mode, Cueline's own code does nothing. Every update, Cueline's or the official one, is written by the deck's stock updater.</p>
+  </article>
+  <article class="feat" id="build-id">
+    <h3>BUILD id</h3>
+    <p><span class="path">UTILITY &rarr; INFO &rarr; BUILD</span> shows which Cueline build is installed, for this release <code data-rel="buildId">the build id</code>. Check it after every install and quote it in every bug report.</p>
+    <p class="helptext">Build id of the installed firmware.<br>Quote it with every bug report.</p>
+  </article>
+  <article class="feat" id="no-logs">
+    <h3>No recorder, no logs</h3>
+    <p>The RELEASE build has no event recorder, no logs and no network commander, and keeps no logs of your sets. Those diagnostics exist only in the separate DEV build for contributors, which is not meant for gigs.</p>
+  </article>
+</section>
+
+<section id="limits">
+  <h2>Known limits</h2>
+  <p class="intro">What Cueline does not do yet, or has not yet been tested on a real deck.</p>
+  <h3>Limits</h3>
+  <ul>
+    <li><strong>KEY SHIFT</strong> has no effect on 48 / 88.2 / 96 kHz tracks yet (they play unshifted).</li>
+    <li><strong>Link Cue</strong> needs a DJM-A9 and plays MP3 / FLAC / WAV only; one deck at a time holds the mixer's monitor.</li>
+    <li><strong>GRID ADJUST</strong> changes the display only. The BEAT NUMBERS and GRID ADJUST settings are not saved.</li>
+    <li>The phase meter's <strong>PHASE and 4 BARS</strong> views are drawn by the CPU (unchanged); the WAVEFORM meter may sit 1 pixel row off vertically.</li>
+    <li>After SHORT CUT over a list, the rows can need one turn of the rotary to come back (rare).</li>
+    <li>Some settings are saved only with a short <a href="#saved">HISTORY NAME</a>.</li>
+    <li>A stock NXS2 does not share its media with players 5 and 6.</li>
+    <li>BEAT JUMP: whole beats only, 1 to 64.</li>
+    <li>List text from the official firmware is drawn without kerning in Cueline Sans.</li>
+    <li>A CDJ-3000 does not show the key of tracks loaded from a Cueline deck's media, and the phase meter WAVEFORM view stays empty for a CDJ-3000 master playing from SD.</li>
+  </ul>
+  <h3>Not yet verified on real hardware</h3>
+  <ul>
+    <li>Everything with a real CDJ-3000 / CDJ-3000X (tested in an emulator only).</li>
+    <li>Touch Cue with a mixer.</li>
+    <li>KEY SYNC with the current KEY SHIFT engine, and the menu languages (emulator only so far).</li>
+    <li>The KEY SYNC BUTTON pad lamp's exact colour.</li>
+    <li>Artwork of the loaded track on the player screen.</li>
+  </ul>
+  <p>The full, current list is in the repository: <a href="https://github.com/feers77/cueline/blob/main/docs/KNOWN_LIMITS.md" rel="noopener">KNOWN_LIMITS.md</a>.</p>
+</section>
+
+</div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <h2>Cueline</h2>
+      <p>Cueline is an independent, unofficial project, <strong>not affiliated with or endorsed by Pioneer DJ or AlphaTheta</strong>. "CDJ", "DJM", "Pioneer DJ", "AlphaTheta" and "rekordbox" are trademarks of their respective owners, used here only to describe what this project works with. No Pioneer DJ / AlphaTheta firmware or files are hosted on this site.</p>
+      <p>Use at your own risk; provided as-is, without warranty. Code: Apache-2.0 (firmware codec: GPL-2.0-or-later); see LICENSE, NOTICE and THIRD_PARTY.md in the <a href="https://github.com/feers77/cueline" rel="noopener">repository</a>.</p>
+    </div>
+    <div>
+      <h2>Site</h2>
+      <ul><li><a href="index.html">Overview</a></li><li><a href="features.html">Features</a></li><li><a href="build.html">Build your firmware</a></li><li><a href="install.html">Install &amp; rollback</a></li><li><a href="install.html#back-to-stock">Back to stock</a></li></ul>
+    </div>
+    <div>
+      <h2>Project</h2>
+      <ul><li><a href="https://github.com/feers77/cueline" rel="noopener">Source on GitHub</a></li><li><a href="https://github.com/feers77/cueline/releases" rel="noopener">Releases</a></li><li><a href="https://github.com/feers77/cueline/issues" rel="noopener">Issues</a></li><li><a href="https://discord.gg/UHfG94zeW" rel="noopener">Discord</a></li></ul>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
