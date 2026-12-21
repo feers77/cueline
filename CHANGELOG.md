@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 2.6 alpha -- 2026-12-21: RELEASE `R26A2r` / DEV `R26A2n` (labels MAIN 2.69 / GUI 2.63, source hash `fdbcb511`)
+Alpha on the `alpha` branch. Stable is 2.5. Track titles in Japanese, Korean, Cyrillic, Greek, Latin-2 and
+Turkish. **The new scripts are not tested on real decks** (emulator only).
+Changes since 2.5:
+- **Track titles in more scripts:** browse, player, INFO and the letter-jump box draw Japanese, Korean (KS X 1001),
+  Cyrillic, Greek, Latin-2 and Turkish from the deck's own font banks. Cue comments too. Chinese is not in this
+  alpha. A character with no glyph still shows `?`. **The new scripts are not tested on real decks** (emulator only).
+- **Everything else is 2.5.**
+- **Versioning:** MAIN 2.69 / GUI 2.63; UTILITY > INFO > BUILD shows
+  `Cueline-2.6 <hash>`. 2.6 alpha installs over 2.5, 2.4, 2.3.1, 2.3, 2.2, 2.1.1 and 2.1 without a factory reset.
+
+Known issues: KEY SHIFT has no effect on tracks of 48 / 88.2 / 96 kHz (they play unshifted). KEY SYNC with the 2.3
+engine and the menu languages were checked in the emulator, not yet measured on real decks. The first preview over
+LINK from another deck's USB can take a moment (the index is built once). The WAVEFORM meter may sit 1 pixel row off
+vertically. Chinese titles are not drawn. Hangul outside KS X 1001 shows `?`.
+
 ## 2.5 -- 2026-12-21: RELEASE `R25R3r` / DEV `R25R3n` (labels MAIN 2.68 / GUI 2.62, source hash `fdbcb511`)
 Bug-fix release: INFO over browse, waveform modes and blink, LINK preview, USB swap. No new features.
 Changes since 2.4:

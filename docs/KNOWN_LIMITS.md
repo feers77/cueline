@@ -17,6 +17,8 @@ Not yet confirmed on real hardware:
 - **Touch Cue** (preview from the overview strip) has no dedicated test on a real deck yet.
 - **The KEY SYNC BUTTON pad lamp:** its exact colour on a real deck is not yet confirmed.
 - **Artwork of the loaded track:** on the deck it depends on a backup method that is not yet confirmed.
+- **Track titles in more scripts (2.6 alpha):** Japanese, Korean, Cyrillic, Greek, Latin-2 and Turkish titles
+  were checked in the emulator only, not on real decks. Chinese is not drawn. Hangul outside KS X 1001 shows `?`.
 
 ## KEY SHIFT and KEY SYNC
 Since 2.3 KEY SHIFT works inside the deck's own MASTER TEMPO engine (as the CDJ-3000 does).

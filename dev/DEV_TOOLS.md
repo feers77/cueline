@@ -1,7 +1,7 @@
-# DEV tools -- using the DEV build (`R25R3n`) on a test rig
+# DEV tools -- using the DEV build (`R26A2n`) on a test rig
 
-Everything here needs the **DEV** profile (`PROFILE=dev ./build.sh ...`, UTILITY > BUILD `R25R3n fdbcb511`).
-The RELEASE build (`R25R3r`) has none of the deck-side hooks: it does not listen on UDP 50098, sends nothing on
+Everything here needs the **DEV** profile (`PROFILE=dev ./build.sh ...`, UTILITY > BUILD `R26A2n fdbcb511`).
+The RELEASE build (`R26A2r`) has none of the deck-side hooks: it does not listen on UDP 50098, sends nothing on
 50099, has no autotest runner and no HUD. Only the BLACK BOX stick dump (MENU + BACK 3 s) and the kill switches
 exist in both.
 
@@ -30,7 +30,7 @@ The PC side is plain Python 3 (standard library; `rig.py` needs PyYAML only for 
 
 ## 2. Network commander (`cmd.py`, deck UDP 50098 -> answers on 50099)
 ```
-python3 dev/tools/commander/cmd.py ver                                  # BUILD R25R3n 20261221-1148 fdbcb511 (+ UPD sha if BUILDS.tsv knows it)
+python3 dev/tools/commander/cmd.py ver                                  # BUILD R26A2n 20261221-1302 fdbcb511 (+ UPD sha if BUILDS.tsv knows it)
 python3 dev/tools/commander/cmd.py --ip 169.254.128.46 send "KEY INFO" "WAIT 2000" "TOUCH 28 235"
 python3 dev/tools/commander/cmd.py --done send "KEY PLAY" "WAIT 5000" "KEY PLAY"     # wait until the ops ran
 python3 dev/tools/commander/cmd.py mem 0x08014180 48                    # MAIN RAM read, 1..64 bytes (the build record)
@@ -109,7 +109,7 @@ Set `ipA` / `ipB` (the decks' addresses) with `--set`.
 
 ## 7. Test report (`testreport.sh`)
 ```
-BUILDS=BUILDS.tsv dev/tools/testreport.sh R25R3n out-dev dev/tools/rig/runs   # -> out-dev/TESTREPORT_R25R3n.txt
+BUILDS=BUILDS.tsv dev/tools/testreport.sh R26A2n out-dev dev/tools/rig/runs   # -> out-dev/TESTREPORT_R26A2n.txt
 ```
 Build sha + sizes (from `build.log`), the gates (`verify.txt`, `bootcheck.txt`) and the latest rig run of each plan
 (a run named with this build's prefix `v38_` / `r2_` preferred).

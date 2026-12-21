@@ -31,7 +31,7 @@ The PC tools are plain Python 3 (standard library; `rig.py` needs PyYAML only fo
 You need your own official `C2KNXS2.UPD` 1.87, as for the RELEASE build.
 
 ```
-PROFILE=dev ./build.sh /path/to/C2KNXS2.UPD          # -> out-dev/C2KNXS2.UPD  (= R25R3n)
+PROFILE=dev ./build.sh /path/to/C2KNXS2.UPD          # -> out-dev/C2KNXS2.UPD  (= R26A2n)
 ```
 
 - `build.sh` copies the repository's `mods/` and `scripts/` into a work copy, then copies `dev/mods/` over it.
@@ -73,10 +73,10 @@ the op syntax, the address table the tools use and every rig plan are in `dev/DE
 
 ## Getting and installing DEV
 - Build it from source: `PROFILE=dev ./build.sh /path/to/C2KNXS2.UPD` → `out-dev/C2KNXS2.UPD`. For this version the
-  expected sha256 is `4701f3d49a828b57aae49b45913745e95752461ba9862524e2f7c3a3a762be1c` (reference toolchain, unchanged sources). **Cueline Builder cannot make DEV builds**
+  expected sha256 is `f5fa9db0e17dbcc58ced1ea5c0371a175e207404b4b55b7fc7a290034e42b52a` (reference toolchain, unchanged sources). **Cueline Builder cannot make DEV builds**
   (its patch data is the RELEASE build only).
 - Install exactly like RELEASE (small FAT32 stick, only `C2KNXS2.UPD`, official update procedure; never power off).
-- **DEV ↔ RELEASE:** both builds of a version carry the same label (MAIN 2.68 / GUI 2.62), so switching
+- **DEV ↔ RELEASE:** both builds of a version carry the same label (MAIN 2.69 / GUI 2.63), so switching
   between them in either direction is skipped by the deck unless you do UTILITY → DUPLICATION → DEFAULT first (it
   resets the deck settings). Disconnect the Pro DJ Link (LAN) cable first: while LINK is active the player does not allow DUPLICATION → DEFAULT.
   Going back to the official 1.87 works the same way (README → Going back to stock).

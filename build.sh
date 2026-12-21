@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # build.sh -- one-command build of the CDJ-2000NXS2 "CDJ-3000 UI" firmware update, both profiles.
 #
-#   ./build.sh /path/to/official/C2KNXS2.UPD [options]               -> the RELEASE build (= R25R3r)
+#   ./build.sh /path/to/official/C2KNXS2.UPD [options]               -> the RELEASE build (= R26A2r)
 #   PROFILE=dev ./build.sh /path/to/official/C2KNXS2.UPD [options]   -> the DEV build for contributors (dev/README.md)
 #
 # Input : YOUR OWN copy of the official CDJ-2000NXS2 update 1.87 (MAIN 1.87 / GUI 1.81), unchanged (sha256 checked).
@@ -30,19 +30,19 @@ ROBOTO_SHA=a9603db0f52e244064de480253ab7f48e6c21c22e24528207cab06d39abc7bb7
 REF_TOOLS="sh4-linux-gnu-gcc 13.3.0 / binutils 2.42 (Ubuntu 24.04), Python 3.12, Pillow 12.1.1, numpy, fontTools 4.61.1"
 
 # ---- the two reference builds (same sources, same toolchain) ---------------------------------------------------
-# release = R25R3r  (labels MAIN 2.68 / GUI 2.62 = bump 81)
-REL_TAG=R25R3r;  REL_BUMP=81; REL_ID="Cueline-2.5 20261221-1222 fdbcb511"
-REL_SHA=b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e
-DEV_TAG=R25R3n; DEV_BUMP=81; DEV_ID="R25R3n 20261221-1148 fdbcb511"
-DEV_SHA=4701f3d49a828b57aae49b45913745e95752461ba9862524e2f7c3a3a762be1c
+# release = R26A2r  (labels MAIN 2.69 / GUI 2.63 = bump 82)
+REL_TAG=R26A2r;  REL_BUMP=82; REL_ID="Cueline-2.6 20261221-1300 fdbcb511"
+REL_SHA=96dd9c7e2423bc795a3b2f62e60ed1ce85360e057f9e4e127e63af8c5f57a9c6
+DEV_TAG=R26A2n; DEV_BUMP=82; DEV_ID="R26A2n 20261221-1302 fdbcb511"
+DEV_SHA=f5fa9db0e17dbcc58ced1ea5c0371a175e207404b4b55b7fc7a290034e42b52a
 
 # the recipe (both profiles share every feature; dev adds the tooling: see the README / DEV_TOOLS.md)
 FEAT_MODS="touchaudio touchaudioip touchaudiotouch tadec modsmenu wav32 rowwave three_band ui3000x bootname
            font3000 v2ui v2needle lang7 usbkey"
 # the mods after keyshift, in the reference builds' order (bbox = BLACK BOX: dev tooling)
-REL_EXTRA="reclaim guitrim_cjk w8send w8cap w8recv ks3k ownks jogcue link0brx link0btx"
-DEV_EXTRA="reclaim guitrim_cjk w8send w8cap w8recv ks3k bbox ownks jogcue link0brx link0btx"
-V2_FEAT="-DV2_DMACPY -DV2_VSPACE -DV2_BDIRECT -DV2_AUTO60 -DV2_HWBAND -DV2_MSUB -DV2_G3PURGE -DV2_GR1METER -DV2_SC0BYP -DV2_LANG7 -DV2_L10BLINK"   # + KS_V2; LANG7 = the 7 Latin-1 UI languages; GR1METER + SC0BYP = LINK WAVEFORM meter on its own GR1 hardware layer; L10BLINK = zoom 3-4 blink
+REL_EXTRA="reclaim guitrim_zh w8send w8cap w8recv ks3k ownks jogcue link0brx link0btx"
+DEV_EXTRA="reclaim guitrim_zh w8send w8cap w8recv ks3k bbox ownks jogcue link0brx link0btx"
+V2_FEAT="-DV2_DMACPY -DV2_VSPACE -DV2_BDIRECT -DV2_AUTO60 -DV2_HWBAND -DV2_MSUB -DV2_G3PURGE -DV2_GR1METER -DV2_SC0BYP -DV2_LANG7 -DV2_L10BLINK -DV2_CJK"   # + KS_V2; LANG7 = the 7 Latin-1 UI languages; GR1METER + SC0BYP = LINK WAVEFORM meter on its own GR1 hardware layer; L10BLINK = zoom 3-4 blink; CJK = Japanese / Korean / Cyrillic / Greek / Latin-2 titles from the deck's own banks
 P56=proven
 # KEY SHIFT / KEY SYNC engine of this package: our own engine
 KS_ENGINE=own
@@ -85,7 +85,7 @@ EXTRA=$REL_EXTRA; [ $PROFILE = dev ] && EXTRA=$DEV_EXTRA
 if [ $NOKS = 1 ]; then
   MODS="$PRE_KS"; for m in $EXTRA; do case " $KS_ONLY " in *" $m "*) ;; *) MODS="$MODS $m";; esac; done; TADEC=$NOKS_TADEC
 else
-  # same order as the reference builds: ... keyshift reclaim guitrim_cjk w8send w8cap w8recv ks3k bbox
+  # same order as the reference builds: ... keyshift reclaim guitrim_zh w8send w8cap w8recv ks3k bbox
   MODS="$PRE_KS $KS_MODS $EXTRA"; TADEC=$KS_TADEC
   case "$PROFILE" in dev) V2_CFLAGS="-DV2_HUD $V2_FEAT $KS_V2 -DV2_USBLOG";; release) V2_CFLAGS="$V2_FEAT $KS_V2";; esac
 fi
