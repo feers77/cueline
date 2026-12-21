@@ -183,6 +183,27 @@ Since 2.3 UTILITY > LANGUAGE offers English, French, German, Italian, Dutch, Spa
 own texts. Cueline's own screens and the UTILITY item names stay in English. The other languages of the official
 firmware (and the Chinese and Korean fonts) were removed to free space for the features.
 
+### SYNC on the other deck took the TEMPO MASTER away. Is that Cueline?
+
+No. Cueline does not touch the tempo master: the arbitration is the official firmware's, and it was measured
+side by side against stock 1.87 on two decks — identical in every case.
+
+What the official firmware does:
+
+| What you do | What happens to the master |
+|---|---|
+| SYNC on another deck | nothing, the master stays |
+| MASTER on another deck | that deck takes the master |
+| MASTER on the deck that already is master | the master is handed to the other eligible deck |
+| the master is paused | the master goes to the other playing deck (and stays there) |
+| the master's channel goes off air | the master goes to the on-air deck |
+| the master's track ends | the master goes to the deck still playing |
+| the master drops off the LINK for a moment and you press SYNC right then | the deck you SYNCed has no master to follow, so it becomes master |
+
+The last line is the usual cause of "SYNC stole my master": the other player was not heard on the network at
+that instant (cable, switch, or a deck busy for a second), not the SYNC press itself. If it keeps happening,
+check the LAN between the players.
+
 ### A track shows no waveform.
 
 Tracks without rekordbox analysis play normally but show no waveform, overview or beat grid. Analyse and export the
