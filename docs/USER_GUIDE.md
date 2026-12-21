@@ -211,8 +211,8 @@ when your **HISTORY NAME is 29 characters or fewer** (see `KNOWN_LIMITS.md`).
 
 **WAVEFORM** (FULL / HALF)
 > "The overview and browse mini waveforms' shape:
-> Full: mirrored around the centre line (CDJ-3000).
-> Half: drawn up from the bottom (3BAND overview always)."
+> Full: drawn up from the bottom, full height.
+> Half: mirrored around the centre line."
 
 **KEY FORMAT**
 > "How every key is shown (player, browse, INFO, KEY SHIFT):
@@ -335,10 +335,10 @@ The deck always asks for the colour waveform data, whatever colour is stored on 
 UTILITY > DISPLAY (LCD) > **WAVEFORM** sets the shape of the **overview strip** and of the **mini waveforms in the
 browse rows**. The default is **FULL**.
 
-- **FULL**: mirrored around the centre line, as on the CDJ-3000.
-- **HALF**: drawn up from the bottom.
+- **FULL** (default): drawn up from the bottom, full height.
+- **HALF**: mirrored around the centre line.
 - In **3BAND**, the overview is always drawn from the bottom, as on the CDJ-3000.
-- The detail waveform does not change: it is always the mirrored (full) waveform.
+- The detail waveform does not change: it is always the mirrored waveform.
 
 This setting is saved only with a HISTORY NAME of 29 characters or fewer.
 
