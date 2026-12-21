@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # build.sh -- one-command build of the CDJ-2000NXS2 "CDJ-3000 UI" firmware update, both profiles.
 #
-#   ./build.sh /path/to/official/C2KNXS2.UPD [options]               -> the RELEASE build (= R25R2r)
+#   ./build.sh /path/to/official/C2KNXS2.UPD [options]               -> the RELEASE build (= R25R3r)
 #   PROFILE=dev ./build.sh /path/to/official/C2KNXS2.UPD [options]   -> the DEV build for contributors (dev/README.md)
 #
 # Input : YOUR OWN copy of the official CDJ-2000NXS2 update 1.87 (MAIN 1.87 / GUI 1.81), unchanged (sha256 checked).
@@ -30,11 +30,11 @@ ROBOTO_SHA=a9603db0f52e244064de480253ab7f48e6c21c22e24528207cab06d39abc7bb7
 REF_TOOLS="sh4-linux-gnu-gcc 13.3.0 / binutils 2.42 (Ubuntu 24.04), Python 3.12, Pillow 12.1.1, numpy, fontTools 4.61.1"
 
 # ---- the two reference builds (same sources, same toolchain) ---------------------------------------------------
-# release = R25R2r  (labels MAIN 2.66 / GUI 2.60 = bump 79)
-REL_TAG=R25R2r;  REL_BUMP=79; REL_ID="Cueline-2.5 20261219-1636 f7db6611"
-REL_SHA=e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01
-DEV_TAG=R25R2n; DEV_BUMP=79; DEV_ID="R25R2n 20261219-1639 f7db6611"
-DEV_SHA=4f5c393426a8b12df546c9d627cd3c53fd36f220d5c1c9f728b72656a251a680
+# release = R25R3r  (labels MAIN 2.68 / GUI 2.62 = bump 81)
+REL_TAG=R25R3r;  REL_BUMP=81; REL_ID="Cueline-2.5 20261221-1222 fdbcb511"
+REL_SHA=b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e
+DEV_TAG=R25R3n; DEV_BUMP=81; DEV_ID="R25R3n 20261221-1148 fdbcb511"
+DEV_SHA=4701f3d49a828b57aae49b45913745e95752461ba9862524e2f7c3a3a762be1c
 
 # the recipe (both profiles share every feature; dev adds the tooling: see the README / DEV_TOOLS.md)
 FEAT_MODS="touchaudio touchaudioip touchaudiotouch tadec modsmenu wav32 rowwave three_band ui3000x bootname

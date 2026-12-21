@@ -190,7 +190,9 @@ repaints every couple of seconds under emulation.
   reader (tadec) fills its 64 KB requests across the NFS short reads (one
   READ of 8 KB per call on the deck) instead of taking them as the end.
 - A medium that goes away (USB pulled or swapped) drops its index and its
-  kept export.pdb handle; the next use reopens. Touch Cue remembers the
+  kept export.pdb handle; the next use reopens. The check runs every TchAud
+  pass, also while a preview streams, and drops the own USB / SD kept handle
+  even while the browser is on a LINKed medium. Touch Cue remembers the
   loaded track's medium with its id (ids repeat across exports).
 - Without a mixer, `scripts/net/fakea9_mcast.py` plays one on the emulator's
   multicast segment (keepalive, 7 ms timing, records the 0x1e packets and

@@ -29,17 +29,17 @@ disassembly and no keys.
 
 | item | RELEASE | DEV |
 |---|---|---|
-| Tag / build ID | `Cueline-2.5 20261219-1636 f7db6611` | `R25R2n 20261219-1639 f7db6611` |
-| UPD sha256 | `e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01` | `4f5c393426a8b12df546c9d627cd3c53fd36f220d5c1c9f728b72656a251a680` |
-| Labels | `MAINVer2.66` / `GUI Ver2.60` (bump 79) | `MAINVer2.66` / `GUI Ver2.60` (bump 79) |
-| MAIN | section 9,347,916 B; packed 3548660 of 3846144 B 92.3%; layout `ks` | packed 3554181 of 3846144 B 92.4% |
+| Tag / build ID | `Cueline-2.5 20261221-1222 fdbcb511` | `R25R3n 20261221-1148 fdbcb511` |
+| UPD sha256 | `b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e` | `4701f3d49a828b57aae49b45913745e95752461ba9862524e2f7c3a3a762be1c` |
+| Labels | `MAINVer2.68` / `GUI Ver2.62` (bump 81) | `MAINVer2.68` / `GUI Ver2.62` (bump 81) |
+| MAIN | section 9,347,916 B; packed 3548728 of 3846144 B 92.3%; layout `ks` | packed 3554252 of 3846144 B 92.4% |
 | GUI | section -> B (stock 6,931,940 B) | -> B |
 | GUI flags | `-DV2_DMACPY -DV2_VSPACE -DV2_BDIRECT -DV2_AUTO60 -DV2_HWBAND -DV2_KEYSHIFT -DV2_MSUB -DV2_G3PURGE -DV2_GR1METER -DV2_SC0BYP -DV2_L10BLINK` | `-DV2_HUD -DV2_DMACPY -DV2_VSPACE -DV2_BDIRECT -DV2_AUTO60 -DV2_HWBAND -DV2_KEYSHIFT -DV2_MSUB -DV2_G3PURGE -DV2_GR1METER -DV2_SC0BYP -DV2_L10BLINK -DV2_USBLOG` |
 | MAIN mods | touchaudio touchaudioip touchaudiotouch tadec modsmenu wav32 rowwave three_band ui3000x bootname font3000 v2ui v2needle lang7 usbkey keyshift reclaim guitrim_cjk w8send w8cap w8recv ks3k ownks jogcue link0brx link0btx + player56 (`proven`) | + autotest usblog |
 | UTILITY items | 42 | 43 (+ TEST LOG) |
 | Gates | verify PASS, `gui_bootcheck --strict` PASS, racegate R1 + OFF: 0 MACHINE RESET | same |
 
-Both are built by `build.sh` (`PROFILE=release|dev`) from the same sources (source hash `f7db6611` = sha256 of
+Both are built by `build.sh` (`PROFILE=release|dev`) from the same sources (source hash `fdbcb511` = sha256 of
 every `mods/` source, `patch_main.source_hash()`); `CDJ_PROFILE=release` makes `build_final` / `patch_main`
 refuse the dev flags and mods.
 
@@ -141,7 +141,7 @@ zeroes its own block on first use (for example, w8send stamps `W8F1`).
 **Flash budget** (`re/MAIN_BUDGET_AUDIT.md`, memory notes):
 
 - The real limit is the *packed* MAIN size, about 3,846,656 B packed;
-  `patch_update` uses 3,846,144. R25R2r packs 3548660 of 3846144 B 92.3%, R25R2n 3554181 of 3846144 B 92.4%.
+  `patch_update` uses 3,846,144. R25R3r packs 3548728 of 3846144 B 92.3%, R25R3n 3554252 of 3846144 B 92.4%.
 - An earlier "MAIN section limit" of 0x902A00 was a misdiagnosis. Its real cause was the update race in §1.3.
 - The T1 deck test proved a 9.48 MB section installs. RC1 is built with
   `--no-main-size-check`.
@@ -270,7 +270,7 @@ their `.s`, and `patch_update.check_committed_bins` now guards against that.
   between 7 B and 600 B left. `guitrim_cjk` (zeroes the CJK glyph banks, a cosmetic effect only) gives about
   2.9 MB of room, and RC1 is about 2.94 MB under stock.
 - **Build flags (V4).** RELEASE `-DV2_DMACPY -DV2_VSPACE -DV2_BDIRECT -DV2_AUTO60 -DV2_HWBAND -DV2_KEYSHIFT`; DEV adds
-  `-DV2_HUD -DV2_USBLOG`; both with `CDJ_V2_FONTTRIM=1`. GUI room: R25R2r is ? MB under stock.
+  `-DV2_HUD -DV2_USBLOG`; both with `CDJ_V2_FONTTRIM=1`. GUI room: R25R3r is ? MB under stock.
 - **Icons.** Our own icon set in the 3000 style (shipped as sources) plus stock NXS2 icons taken from the
   builder's official 1.87 `.UPD` at build time; the generated atlas is not shipped. No other firmware is needed.
 
@@ -897,7 +897,7 @@ KEY SHIFT uses our own Key Shift engine (`keyshift`, built from the sources in t
 12. **Not built in V4:** jogcue (cue-marker blink on the jog centre), jogtest, M4A decoding, players 5/6 on the GUI
     side (`V2_P56`).
 13. **Deck coverage:** the real-rig plans passed on V4n35; V4n37 ran on the decks on 2026-11-16 and the V4n38
-    change (WAVEFORM now sets overview / browse, detail always FULL) comes from that session. R25R2n / R25R2r have passed the
+    change (WAVEFORM now sets overview / browse, detail always FULL) comes from that session. R25R3n / R25R3r have passed the
     emulator gates; their deck runs: see `TESTREPORTS.md`.
 
 ---

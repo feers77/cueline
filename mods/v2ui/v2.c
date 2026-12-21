@@ -7475,6 +7475,8 @@ static u8 src_nm[7][2][32], src_nl[7][2];
 static void src_name_cache(void)
 {
 	int k, i, n;
+	if (!V32_OWN_USB)		/* USB STOP / swap: drop this deck's cached USB name */
+		src_nl[player_num() > 6 ? 0 : player_num()][0] = 0;
 	for (k = 1; k <= 8; k++) {
 		const volatile u8 *sl = SLOT(0, k), *s1 = SLOT(1, 1);
 		u32 pn;

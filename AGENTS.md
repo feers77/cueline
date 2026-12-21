@@ -37,8 +37,8 @@ Reference versions: binutils 2.42, Python 3.12, Pillow 12.1.1, fontTools 4.61.1.
 python3 builder/cueline_patch.py /path/to/C2KNXS2.UPD          # writes Cueline/C2KNXS2.UPD next to the input
 ```
 It verifies the input sha256, applies `builder/cueline.delta` (our prebuilt patch data; `builder/cueline.delta`
-sha256 `a709d202a27ab9225bc8fb0ad14a6d1476b6ef79ca97cf21989a3dfd14d69e94`), repacks, and checks the output sha256 equals `e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01`. On Windows the same tool is
-`CuelineBuilder.exe` (release asset, sha256 `a457c3c3d5a3931a1d4e67576dd0860ee9c32f0e6c895dd024a4c37ccb85e89e`; unsigned: SmartScreen may warn). On macOS it is `CuelineBuilder-macOS.zip` (release asset, sha256 `pending`; universal app, not notarized: the first time, System Settings -> Privacy & Security -> Open Anyway). In a browser: the Cueline Web Builder (https://feers77.github.io/cueline/webbuilder/), same output.
+sha256 `9297bda102ef4cc50df693670ef59534f5e74a3281f3ef338dace08e84e140fe`), repacks, and checks the output sha256 equals `b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e`. On Windows the same tool is
+`CuelineBuilder.exe` (release asset, sha256 `pending`; unsigned: SmartScreen may warn). On macOS it is `CuelineBuilder-macOS.zip` (release asset, sha256 `pending`; universal app, not notarized: the first time, System Settings -> Privacy & Security -> Open Anyway). In a browser: the Cueline Web Builder (https://feers77.github.io/cueline/webbuilder/), same output.
 
 ## 3. Build from source (paranoid path)
 From the repository root:
@@ -47,11 +47,11 @@ From the repository root:
 ```
 Takes a few minutes. Expected end of the output:
 ```
-build.sh: wrote .../out-release/C2KNXS2.UPD  [profile release, build ID "Cueline-2.5 20261219-1636 f7db6611"]
-  sha256    e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01
+build.sh: wrote .../out-release/C2KNXS2.UPD  [profile release, build ID "Cueline-2.5 20261221-1222 fdbcb511"]
+  sha256    b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e
   verify    verify_update: all checks passed
   bootcheck PASS  ...
-  == R25R2r reference build, byte-identical (sha256 e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01)
+  == R25R3r reference build, byte-identical (sha256 b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e)
 ```
 Exit codes: 0 = identical to the reference; 2 = built and checked, but the sha differs (other tool versions:
 acceptable if verify and bootcheck passed); 1 = error (do not install).
@@ -74,7 +74,7 @@ autotest). Only for testing; see dev/README.md.
 3. Copy `out-release/C2KNXS2.UPD` alone to the root of a small FAT32 USB stick.
 4. Deck off, insert the stick, start the update as in Pioneer's official CDJ-2000NXS2 update guide, wait for
    complete, power-cycle. Never switch off during the update.
-5. UTILITY > INFO > BUILD shows `Cueline-2.5 f7db6611`.
+5. UTILITY > INFO > BUILD shows `Cueline-2.5 fdbcb511`.
 6. Tell them 2.3 is the current stable release (confirmed on real decks; KEY SHIFT / KEY SYNC are back with a new engine, and a display freeze of 2.2 at loops is fixed), but it is unofficial: test at home before a gig, keep the
    official 1.87 on a stick, report bugs in GitHub Issues.
 7. Back to stock (explain all of it):

@@ -1,16 +1,19 @@
 # CHANGELOG
 
-## 2.5 -- 2026-12-21: RELEASE `R25R2r` / DEV `R25R2n` (labels MAIN 2.66 / GUI 2.60, source hash `f7db6611`)
-Bug-fix release: INFO over browse, waveform modes and blink, LINK preview. No new features.
+## 2.5 -- 2026-12-21: RELEASE `R25R3r` / DEV `R25R3n` (labels MAIN 2.68 / GUI 2.62, source hash `fdbcb511`)
+Bug-fix release: INFO over browse, waveform modes and blink, LINK preview, USB swap. No new features.
 Changes since 2.4:
 - **INFO over browse (bug fix):** leaving a Cueline screen no longer skips the original firmware's draw, which
   could leave a white panel. Confirmed on real decks.
 - **Waveforms (bug fix):** 3BAND / RGB / BLUE keep their own look after a mode change and a new load; bar marks
   and the wave's whites blink less at zooms 3–4. Confirmed on real decks.
 - **LINK preview (hardening):** a short USB/NFS read no longer drops the preview lookup.
+- **USB swap (bug fix):** after USB STOP, inserting another stick could leave the deck stuck on the previous
+  stick's database handle. The kept handle is now dropped as soon as the USB is gone, including during a preview.
+  Not yet confirmed on real decks.
 - **Preview decoder (hardening):** further bounds checks on malformed files.
-- **Tested on real decks:** The fixes ran on two real CDJ-2000NXS2 with a private build of the same code that used a different UI font; the published build with Cueline Sans passed the emulator gates.
-- **Versioning:** MAIN 2.66 / GUI 2.60; UTILITY > INFO > BUILD shows
+- **Tested on real decks:** The screen and waveform fixes ran on two real CDJ-2000NXS2 with a private build of the same code that used a different UI font; the published build with Cueline Sans passed the emulator gates. The USB swap fix is in this build and has not yet been confirmed on the decks.
+- **Versioning:** MAIN 2.68 / GUI 2.62; UTILITY > INFO > BUILD shows
   `Cueline-2.5 <hash>`. 2.5 installs over 2.4, 2.3.1, 2.3, 2.2, 2.1.1 and 2.1 without a factory reset.
 Known issues: KEY SHIFT has no effect on tracks of 48 / 88.2 / 96 kHz (they play unshifted). KEY SYNC with the 2.3
 engine and the menu languages were checked in the emulator, not yet measured on real decks. The first preview over

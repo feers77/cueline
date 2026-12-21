@@ -1,14 +1,14 @@
 # Cueline 2.5
 
-Stable release. Bug fixes since 2.4: INFO over browse, waveform modes and blink, LINK preview. No new features.
-The fixes ran on two real CDJ-2000NXS2 with a private build of the same code that used a different UI font; the published build with Cueline Sans passed the emulator gates.
+Stable release. Bug fixes since 2.4: INFO over browse, waveform modes and blink, LINK preview, USB swap. No new features.
+The screen and waveform fixes ran on two real CDJ-2000NXS2 with a private build of the same code that used a different UI font; the published build with Cueline Sans passed the emulator gates. The USB swap fix is in this build and has not yet been confirmed on the decks.
 
 **Give new life to your CDJ-2000NXS2.** Custom firmware UI for the Pioneer CDJ-2000NXS2, inspired by the CDJ-3000.
 Unofficial firmware patcher, **use at your own risk**, provided as-is without warranty. **Not affiliated with or
 endorsed by Pioneer DJ / AlphaTheta.**
 
-Cueline follows the deck's own version numbers: 2.5 = MAIN 2.66 / GUI 2.60. **Coming from 2.4, 2.3.1, 2.3, 2.2, 2.1 or 2.1.1
-you do not need a factory reset** (MAIN 2.66 is newer, so the deck installs it). Coming from a build with
+Cueline follows the deck's own version numbers: 2.5 = MAIN 2.68 / GUI 2.62. **Coming from 2.4, 2.3.1, 2.3, 2.2, 2.1 or 2.1.1
+you do not need a factory reset** (MAIN 2.68 is newer, so the deck installs it). Coming from a build with
 the same or a higher version number (a DEV build, another custom firmware), do **UTILITY → DUPLICATION → DEFAULT**
 first, or the update is skipped. Your Cueline settings are carried over.
 
@@ -25,8 +25,8 @@ No firmware file is attached. You build Cueline yourself from **your own officia
 - **From source:** `./build.sh /path/to/C2KNXS2.UPD` (see the README).
 
 All of them give the same file:
-- `C2KNXS2.UPD` sha256 `e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01`
-- device version MAIN 2.66 / GUI 2.60; UTILITY → INFO → BUILD shows `Cueline-2.5 f7db6611`
+- `C2KNXS2.UPD` sha256 `b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e`
+- device version MAIN 2.68 / GUI 2.62; UTILITY → INFO → BUILD shows `Cueline-2.5 fdbcb511`
 
 ## Install (read this)
 1. **Coming from the official firmware, Cueline 2.4, 2.3.1, 2.3, 2.2, 2.1 or 2.1.1:** copy the built `C2KNXS2.UPD` **alone** to the root of a small FAT32 USB stick and
@@ -36,7 +36,7 @@ All of them give the same file:
    the deck skips the update: save MY SETTINGS with rekordbox and note your deck settings, **disconnect the Pro DJ
    Link (LAN) cable** (while LINK is active the player does not allow DUPLICATION → DEFAULT), do **UTILITY →
    DUPLICATION → DEFAULT** (factory reset, it erases your settings) and install again.
-3. Check UTILITY → INFO → BUILD = `Cueline-2.5 f7db6611`.
+3. Check UTILITY → INFO → BUILD = `Cueline-2.5 fdbcb511`.
 
 **Back to stock:** LAN cable out, UTILITY → DUPLICATION → DEFAULT, then install the official 1.87 `C2KNXS2.UPD`
 alone on the stick. Check UTILITY → VERSION = 1.87. Details: README → *Going back to stock*.
@@ -47,9 +47,12 @@ alone on the stick. Check UTILITY → VERSION = 1.87. Details: README → *Going
 - **Waveforms (bug fix):** 3BAND / RGB / BLUE keep their own look after a mode change and a new load; bar marks
   and the wave's whites blink less at zooms 3–4. Confirmed on real decks.
 - **LINK preview (hardening):** a short USB/NFS read no longer drops the preview lookup.
+- **USB swap (bug fix):** after USB STOP, inserting another stick could leave the deck stuck on the previous
+  stick's database handle. The kept handle is now dropped as soon as the USB is gone, including during a preview.
+  Not yet confirmed on real decks.
 - **Preview decoder (hardening):** further bounds checks on malformed files.
-- **Tested on real decks:** The fixes ran on two real CDJ-2000NXS2 with a private build of the same code that used a different UI font; the published build with Cueline Sans passed the emulator gates.
-- **Versioning:** MAIN 2.66 / GUI 2.60; UTILITY > INFO > BUILD shows
+- **Tested on real decks:** The screen and waveform fixes ran on two real CDJ-2000NXS2 with a private build of the same code that used a different UI font; the published build with Cueline Sans passed the emulator gates. The USB swap fix is in this build and has not yet been confirmed on the decks.
+- **Versioning:** MAIN 2.68 / GUI 2.62; UTILITY > INFO > BUILD shows
   `Cueline-2.5 <hash>`. 2.5 installs over 2.4, 2.3.1, 2.3, 2.2, 2.1.1 and 2.1 without a factory reset.
 
 Everything else from 2.4 is unchanged (KEY SHIFT inside the MASTER TEMPO engine, KEY SYNC, the CDJ-3000-style phase meter and player screen, seven menu languages). Full history: CHANGELOG.md.
@@ -75,10 +78,10 @@ Everything else from 2.4 is unchanged (KEY SHIFT inside the MASTER TEMPO engine,
 ## Assets
 | File | sha256 |
 |---|---|
-| `CuelineBuilder.exe` (Windows, unsigned; SmartScreen may warn) | `a457c3c3d5a3931a1d4e67576dd0860ee9c32f0e6c895dd024a4c37ccb85e89e` |
+| `CuelineBuilder.exe` (Windows, unsigned; SmartScreen may warn) | `pending` |
 | `CuelineBuilder-macOS.zip` (macOS universal app, ad-hoc signed, not notarized) | `pending` |
-| `cueline.delta` (patch data, also in `builder/`) | `a709d202a27ab9225bc8fb0ad14a6d1476b6ef79ca97cf21989a3dfd14d69e94` |
-| Your built `C2KNXS2.UPD` (expected output) | `e9892dfd0ec3d88d78ad5f282da94c54795b42b4256b3eed3dcd393f8d423b01` |
+| `cueline.delta` (patch data, also in `builder/`) | `9297bda102ef4cc50df693670ef59534f5e74a3281f3ef338dace08e84e140fe` |
+| Your built `C2KNXS2.UPD` (expected output) | `b1e6a51c6e855a627875a1f3b43e276386476cd908fd84c813bc41908e83426e` |
 | Official `C2KNXS2.UPD` 1.87 (required input) | `f211191a573b7a5c0e694936871f76011a58d5861dd061301cdb0d8b83a8b3e5` |
 | `SHA256SUMS.txt` | the checksums above |
 

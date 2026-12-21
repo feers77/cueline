@@ -414,6 +414,11 @@ loop:
 	jsr	@r1
 	nop
 .endif
+	mova	t_mwb,r0		! USB STOP / swap: drop dead pdb handles every pass
+	mov.l	@r0,r1			! (preview skips row_waves / idx_step)
+	add	r0,r1
+	jsr	@r1
+	nop
 	mova	t_bbx,r0		! V4n37 bbox: the BLACK BOX tick (mods/bbox; patch_main place_bbox
 	mov.l	@r0,r1			! writes its entry here, 0 = not in the build)
 	tst	r1,r1
@@ -620,6 +625,7 @@ pc_local:
 	nop
 	.p2align 2
 t_rwb:		.long row_waves - t_rwb
+t_mwb:		.long med_watch - t_mwb
 t_ksb:		.long kill_check - t_ksb
 t_dgb:		.long diag_text - t_dgb
 t_bbm:		.long 0x7E57A7B0	! V4n37 bbox marker: place_bbox writes the next word
@@ -2591,6 +2597,67 @@ med_keep:
 	nop
 	.p2align 2
 mk_med:		.long MED
+
+! med_watch: every TchAud pass, including while a preview streams (that path
+! skips row_waves / idx_step). Own USB / SD not present: the kept export.pdb
+! handle is dead -- drop the pointer, do not fclose (unmount already took the
+! file; fclose on a dead handle can stall). Current medium gone: drop its key,
+! pdb pointer and index so the next insert reopens. Without this, USB STOP then
+! a new stick can leave +8 = 2, same letter C:, and set_medium restores the
+! stale kept handle: first read after insert never returns, deck stuck until
+! reboot. Also when the browser is on a LINKed medium: idx_step only watches
+! THAT record, so the own USB handle stayed stale across a swap. r8 = data.
+! Clobbers r0-r3.
+med_watch:
+	mov.l	mw_med,r2
+	mov.l	mw_usb,r1
+	mov.l	@(8,r1),r0
+	cmp/eq	#2,r0
+	bt	mw_uok
+	mov	#0,r0
+	mov.l	r0,@(8,r2)		! kept C: handle
+mw_uok:
+	mov.l	mw_sd,r1
+	mov.l	@(8,r1),r0
+	cmp/eq	#2,r0
+	bt	mw_sok
+	mov	#0,r0
+	mov.l	r0,@(12,r2)		! kept B: handle
+mw_sok:
+	mov.l	@r2,r0
+	tst	r0,r0
+	bt	mw_out
+	mov.l	@(16,r2),r1
+	tst	r1,r1
+	bt	mw_gone
+	mov.l	@(8,r1),r0
+	cmp/eq	#2,r0
+	bt	mw_out
+mw_gone:
+	mov	#0,r0
+	mov.l	r0,@r2			! no medium
+	mov	#D_BUF,r0
+	mov.l	@(r0,r8),r1
+	mov.w	mw_btp,r0
+	add	r0,r1			! TP state
+	mov	#0,r3
+	mov	#TP_PDB,r0
+	mov.l	r3,@(r0,r1)
+	mov	#TP_XS,r0
+	mov.l	r3,@(r0,r1)
+	mov	#TP_OPEN,r0
+	mov.l	r3,@(r0,r1)
+	mov	#D_PREVIEW,r0		! 104: ld/st's mov #imm only goes to 127
+	mov	#0,r3
+	mov.l	r3,@(r0,r8)
+mw_out:
+	rts
+	nop
+	.p2align 2
+mw_med:		.long MED
+mw_usb:		.long 0x0A35F80C + 3 * 0xA8
+mw_sd:		.long 0x0A35F80C + 2 * 0xA8
+mw_btp:		.word B_TP
 
 ! browse_key: r4 = the key of the medium the browser lists (the one the
 ! INFO track and the rows belong to): the artwork request entry 0 (INFO /
