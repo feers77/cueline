@@ -76,7 +76,7 @@ Everything else from 2.5 is unchanged (KEY SHIFT inside the MASTER TEMPO engine,
 | File | sha256 |
 |---|---|
 | `CuelineBuilder.exe` (Windows, unsigned; SmartScreen may warn) | `844925a125c9ac24508f0eda54b5ad9fb267f2f90c0c6995dbfb20c0786d4c1b` |
-| `CuelineBuilder-macOS.zip` (macOS universal app, ad-hoc signed, not notarized) | `pending` |
+| `CuelineBuilder-macOS.zip` (macOS universal app, ad-hoc signed, not notarized) | `a185dd0e8981a60cbe9207355ad956f02d2538710d5295b2b4475c3bdd230e93` |
 | `cueline.delta` (patch data, also in `builder/`) | `7fa02cfbaa5af041751453cf7bf3f3b1ea05ff539e10bfb2025eb5f04feaca82` |
 | Your built `C2KNXS2.UPD` (expected output) | `96dd9c7e2423bc795a3b2f62e60ed1ce85360e057f9e4e127e63af8c5f57a9c6` |
 | Official `C2KNXS2.UPD` 1.87 (required input) | `f211191a573b7a5c0e694936871f76011a58d5861dd061301cdb0d8b83a8b3e5` |
